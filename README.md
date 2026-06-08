@@ -1,4 +1,4 @@
-# UniCopa — Gestão de Competições Universitárias
+# Squadra — Gestão de Competições Universitárias
 
 Trabalho de Banco de Dados. Plataforma para inscrição e gestão de competições universitárias, voltada para atléticas e organizadores de torneios em universidades públicas e privadas.
 
