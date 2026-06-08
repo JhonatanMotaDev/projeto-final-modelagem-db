@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Painel do Admin — UniCopa</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a href="../index.html" style="text-decoration:none;color:#fff">
+    <div class="brand">
+      <img src="assets/icon.png" alt="UniCopa Logo" class="brand-logo" />
+    </div>
+  </a>
+  <div class="nav-links" id="nav-auth"></div>
+</nav>
+
+<div class="container">
+
+  <h1 class="page-title">Painel do administrador</h1>
+  <p class="page-subtitle">Visão geral do sistema. Aprovação de eventos solicitados pelos organizadores.</p>
+
+  <div class="section">
+    <div class="cards" id="metricas"></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="pendentes">Pendentes</div>
+    <div class="tab" data-tab="eventos">Todos os eventos</div>
+    <div class="tab" data-tab="equipes">Todas as equipes</div>
+    <div class="tab" data-tab="organizadores">Organizadores</div>
+  </div>
+
+  <div id="t-pendentes"     class="tab-content active"></div>
+  <div id="t-eventos"       class="tab-content"></div>
+  <div id="t-equipes"       class="tab-content"></div>
+  <div id="t-organizadores" class="tab-content"></div>
+
+</div>
+
+<!-- Modal: motivo de reprovação -->
+<div class="modal-overlay" id="modal-rep">
+  <div class="modal">
+    <h3>Reprovar evento</h3>
+    <p class="meta" id="repInfo"></p>
+    <div class="field">
+      <label>Motivo da reprovação</label>
+      <textarea id="motivo" rows="3" placeholder="Explique para o organizador por que o evento foi reprovado..."></textarea>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="repCancel">Cancelar</button>
+      <button class="btn btn-danger" id="repConfirm">Reprovar</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/seed.js"></script>
+<script src="../js/storage.js"></script>
+<script>
+  renderAuthNav('nav-auth', '../');
+  const u = requireTipo('ADMIN');
+  if (!u) throw new Error('not admin');
+
+  // tabs
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('t-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  function render() {
+    const camps     = DB.all('campeonatos');
+    const equipes   = DB.all('equipes');
+    const orgs      = DB.all('organizadores');
+    const usuarios  = DB.all('usuarios');
+    const pendentes = camps.filter(c => c.status === 'PENDENTE_APROVACAO');
+
+    // ----- Métricas -----
+    document.getElementById('metricas').innerHTML = `
+      <div class="card dashboard-metric">
+        <p class="meta">Eventos pendentes</p>
+        <div class="stat" style="color:var(--accent-dark)">${pendentes.length}</div>
+      </div>
+      <div class="card dashboard-metric">
+        <p class="meta">Total de eventos</p>
+        <div class="stat">${camps.length}</div>
+      </div>
+      <div class="card dashboard-metric">
+        <p class="meta">Equipes cadastradas</p>
+        <div class="stat" style="color:var(--primary)">${equipes.length}</div>
+      </div>
+      <div class="card dashboard-metric">
+        <p class="meta">Organizadores</p>
+        <div class="stat">${orgs.length}</div>
+      </div>
+      <div class="card dashboard-metric">
+        <p class="meta">Usuários totais</p>
+        <div class="stat">${usuarios.length}</div>
+      </div>
+    `;
+
+    renderPendentes(pendentes);
+    renderTodosEventos(camps);
+    renderTodasEquipes(equipes);
+    renderOrganizadores(orgs);
+  }
+
+  // ============ ABA: Pendentes ============
+  function renderPendentes(pendentes) {
+    if (pendentes.length === 0) {
+      document.getElementById('t-pendentes').innerHTML =
+        '<div class="empty">Nenhuma solicitação pendente no momento. 🎉</div>';
+      return;
+    }
+    document.getElementById('t-pendentes').innerHTML = `
+      <table>
+        <thead>
+          <tr><th>Evento</th><th>Organizador</th><th>Modalidades</th><th>Datas</th><th>Tipo</th><th>Ações</th></tr>
+        </thead>
+        <tbody>
+        ${pendentes.map(c => {
+          const org = DB.find('organizadores', c.organizador_id);
+          const mods = modalidadesDoCampeonato(c.id);
+          return `<tr>
+            <td><b>${c.nome}</b><br/><small style="color:var(--muted)">${c.ano}</small></td>
+            <td>${org.razao_social}</td>
+            <td>${mods.map(m => m.modalidade.nome).join('<br/>') || '<i style="color:var(--muted)">sem modalidades</i>'}</td>
+            <td>${c.data_inicio || '?'}<br/><small style="color:var(--muted)">até ${c.data_fim || '?'}</small></td>
+            <td>${badgeStatus(c.tipo)}</td>
+            <td>
+              <button class="btn btn-sm btn-primary" onclick="aprovar(${c.id})">Aprovar</button>
+              <button class="btn btn-sm btn-danger"  onclick="abrirReprovar(${c.id})">Reprovar</button>
+            </td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  // ============ ABA: Todos os eventos ============
+  function renderTodosEventos(camps) {
+    if (camps.length === 0) {
+      document.getElementById('t-eventos').innerHTML =
+        '<div class="empty">Nenhum evento cadastrado.</div>';
+      return;
+    }
+
+    // agrupa por status para visão organizada
+    const ordem = ['PENDENTE_APROVACAO','INSCRICOES','EM_ANDAMENTO','FINALIZADO','REPROVADO','RASCUNHO'];
+    const agrupado = ordem.map(s => ({
+      status: s,
+      lista: camps.filter(c => c.status === s)
+    })).filter(g => g.lista.length > 0);
+
+    document.getElementById('t-eventos').innerHTML = agrupado.map(g => `
+      <div class="section">
+        <h2>${badgeStatus(g.status)} <span style="font-size:0.9rem;color:var(--muted);font-weight:400">(${g.lista.length})</span></h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Evento</th>
+              <th>Organizador</th>
+              <th>Modalidades</th>
+              <th class="num">Inscrições</th>
+              <th>Tipo</th>
+              <th>Aprovado em</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+          ${g.lista.map(c => {
+            const org = DB.find('organizadores', c.organizador_id);
+            const cms = DB.where('campeonatoModalidades', cm => cm.campeonato_id === c.id);
+            const inscTotal = cms.reduce((acc, cm) =>
+              acc + DB.where('inscricoes', i => i.campeonato_modalidade_id === cm.id).length, 0);
+            const nomeMods = cms.map(cm => {
+              const m = DB.find('modalidades', cm.modalidade_id);
+              return m ? m.nome : '?';
+            }).join(', ') || '<i style="color:var(--muted)">—</i>';
+            const acao = c.status === 'PENDENTE_APROVACAO'
+              ? `<button class="btn btn-sm btn-primary" onclick="aprovar(${c.id})">Aprovar</button>`
+              : `<a href="campeonato.html?id=${c.id}" class="btn btn-sm btn-ghost">Visualizar</a>`;
+            return `<tr>
+              <td><b>${c.nome}</b><br/><small style="color:var(--muted)">${c.ano} • ${c.data_inicio || '?'} → ${c.data_fim || '?'}</small></td>
+              <td>${org.razao_social}</td>
+              <td>${nomeMods}</td>
+              <td class="num">${inscTotal}</td>
+              <td>${badgeStatus(c.tipo)}</td>
+              <td>${c.aprovado_em || '<i style="color:var(--muted)">—</i>'}</td>
+              <td>${acao}</td>
+            </tr>`;
+          }).join('')}
+          </tbody>
+        </table>
+      </div>`).join('');
+  }
+
+  // ============ ABA: Todas as equipes ============
+  function renderTodasEquipes(equipes) {
+    if (equipes.length === 0) {
+      document.getElementById('t-equipes').innerHTML =
+        '<div class="empty">Nenhuma equipe cadastrada.</div>';
+      return;
+    }
+    document.getElementById('t-equipes').innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Equipe</th>
+            <th>Atlética</th>
+            <th>Líder</th>
+            <th class="num">Jogadores</th>
+            <th>Inscrições em eventos</th>
+          </tr>
+        </thead>
+        <tbody>
+        ${equipes.map(e => {
+          const atl = DB.find('atleticas', e.atletica_id);
+          const uni = atl ? DB.find('universidades', atl.universidade_id) : null;
+          const lider = DB.find('usuarios', e.lider_id);
+          const jogs = DB.where('jogadores', j => j.equipe_id === e.id);
+          const inscs = DB.where('inscricoes', i => i.equipe_id === e.id);
+          const eventos = inscs.length === 0
+            ? '<i style="color:var(--muted)">—</i>'
+            : inscs.map(i => {
+                const cm = DB.find('campeonatoModalidades', i.campeonato_modalidade_id);
+                if (!cm) return '';
+                const camp = DB.find('campeonatos', cm.campeonato_id);
+                const mod = DB.find('modalidades', cm.modalidade_id);
+                return `<div style="font-size:0.85rem;display:flex;gap:8px;align-items:center">
+                  <span><b>${camp.nome}</b> — ${mod.nome}</span>
+                  ${badgeStatus(i.status)}
+                </div>`;
+              }).join('');
+          return `<tr>
+            <td><b>${e.nome}</b></td>
+            <td>${atl ? atl.nome : '?'}<br/><small style="color:var(--muted)">${uni ? uni.nome : ''}</small></td>
+            <td>${lider ? lider.nome : '?'}<br/><small style="color:var(--muted)">${lider ? lider.email : ''}</small></td>
+            <td class="num">${jogs.length}</td>
+            <td>${eventos}</td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  // ============ ABA: Organizadores ============
+  function renderOrganizadores(orgs) {
+    if (orgs.length === 0) {
+      document.getElementById('t-organizadores').innerHTML =
+        '<div class="empty">Nenhum organizador cadastrado.</div>';
+      return;
+    }
+    document.getElementById('t-organizadores').innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Organizador</th>
+            <th>Admin (usuário)</th>
+            <th>Atlética</th>
+            <th>Plano contratado</th>
+            <th class="num">Eventos criados</th>
+          </tr>
+        </thead>
+        <tbody>
+        ${orgs.map(o => {
+          const admin = DB.find('usuarios', o.usuario_admin_id);
+          const atl = o.atletica_id ? DB.find('atleticas', o.atletica_id) : null;
+          const plano = planoDe(o.id);
+          const eventosCount = DB.where('campeonatos', c => c.organizador_id === o.id).length;
+          return `<tr>
+            <td><b>${o.razao_social}</b><br/><small style="color:var(--muted)">${o.cnpj || ''}</small></td>
+            <td>${admin ? admin.nome : '?'}<br/><small style="color:var(--muted)">${admin ? admin.email : ''}</small></td>
+            <td>${atl ? atl.nome : '<i style="color:var(--muted)">—</i>'}</td>
+            <td>${plano ? plano.nome : '<i style="color:var(--muted)">—</i>'}</td>
+            <td class="num">${eventosCount}</td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  window.aprovar = (id) => {
+    if (!confirm('Aprovar este evento? Ele ficará público e começará a receber inscrições.')) return;
+    DB.update('campeonatos', id, {
+      status: 'INSCRICOES',
+      aprovado_por_id: u.id,
+      aprovado_em: new Date().toISOString().slice(0,10),
+      motivo_reprovacao: null
+    });
+    render();
+  };
+
+  let reprovandoId = null;
+  window.abrirReprovar = (id) => {
+    reprovandoId = id;
+    const c = DB.find('campeonatos', id);
+    document.getElementById('repInfo').textContent = `Reprovar: ${c.nome}`;
+    document.getElementById('motivo').value = '';
+    document.getElementById('modal-rep').classList.add('open');
+  };
+  document.getElementById('repCancel').onclick = () =>
+    document.getElementById('modal-rep').classList.remove('open');
+  document.getElementById('repConfirm').onclick = () => {
+    const motivo = document.getElementById('motivo').value.trim();
+    if (!motivo) { alert('Informe um motivo.'); return; }
+    DB.update('campeonatos', reprovandoId, {
+      status: 'REPROVADO',
+      aprovado_por_id: u.id,
+      aprovado_em: new Date().toISOString().slice(0,10),
+      motivo_reprovacao: motivo
+    });
+    document.getElementById('modal-rep').classList.remove('open');
+    render();
+  };
+
+  render();
+</script>
+
+</body>
+</html>

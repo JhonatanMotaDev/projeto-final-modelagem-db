@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Campeonato — UniCopa</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a href="../index.html" style="text-decoration:none;color:#fff">
+    <div class="brand"><span class="brand-logo">U</span> UniCopa</div>
+  </a>
+  <div class="nav-links" id="nav-auth"></div>
+</nav>
+
+<div class="container">
+
+  <h1 class="page-title" id="campNome"></h1>
+  <p class="page-subtitle" id="campMeta"></p>
+
+  <div id="alertaOrg" style="margin-bottom:16px"></div>
+
+  <div class="section">
+    <label for="modSel"><b>Modalidade:</b></label>
+    <select id="modSel" style="margin-left:8px;padding:6px 10px;border-radius:6px;border:1px solid var(--border)"></select>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div id="t-equipes"  class="tab-content active"></div>
+  <div id="t-grupos"   class="tab-content"></div>
+  <div id="t-bracket"  class="tab-content"></div>
+  <div id="t-partidas" class="tab-content"></div>
+
+</div>
+
+<!-- modal: lançar placar -->
+<div class="modal-overlay" id="modal-placar">
+  <div class="modal">
+    <h3>Lançar placar</h3>
+    <p class="meta" id="modalPartidaInfo"></p>
+    <div class="row">
+      <div class="field">
+        <label id="lblMandante">Mandante</label>
+        <input type="number" id="placarM" min="0" value="0" />
+      </div>
+      <div class="field">
+        <label id="lblVisitante">Visitante</label>
+        <input type="number" id="placarV" min="0" value="0" />
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="modalCancel">Cancelar</button>
+      <button class="btn btn-primary" id="modalSave">Salvar placar</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/seed.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/chaveamento.js"></script>
+<script src="../js/billing.js"></script>
+<script>
+  renderAuthNav('nav-auth', '../');
+
+  const params = new URLSearchParams(location.search);
+  const campId = parseInt(params.get('id'));
+  const camp = DB.find('campeonatos', campId);
+  if (!camp) {
+    document.querySelector('.container').innerHTML = '<div class="empty">Campeonato não encontrado.</div>';
+    throw new Error('camp not found');
+  }
+
+  const org = DB.find('organizadores', camp.organizador_id);
+  const u = DB.usuarioAtual();
+
+  // ---------- Controle de acesso por papel ----------
+  const ehAdmin       = u && u.tipo === 'ADMIN';
+  const ehOrgDoCamp   = u && u.tipo === 'ORGANIZADOR' && org.usuario_admin_id === u.id;
+  const ehLider       = u && u.tipo === 'LIDER';
+  const verPagamento  = ehAdmin || ehOrgDoCamp;          // só admin e organizador do evento veem $
+  const verPartidas   = ehAdmin || ehOrgDoCamp;          // espectador/líder não veem aba Partidas
+  const podeGerenciar = ehOrgDoCamp;                     // só o organizador do evento gerencia
+  const podeInscrever = ehLider;                         // só líder pode inscrever equipe
+
+  document.getElementById('campNome').textContent = camp.nome;
+  document.getElementById('campMeta').innerHTML =
+    `${org.razao_social} • ${camp.ano} • ${badgeStatus(camp.tipo)} ${badgeStatus(camp.status)}`;
+
+  // ---------- Monta abas conforme papel ----------
+  const abas = [
+    { id: 'equipes', label: 'Equipes' },
+    { id: 'grupos',  label: 'Grupos' },
+    { id: 'bracket', label: 'Chaveamento' }
+  ];
+  if (verPartidas) abas.push({ id: 'partidas', label: 'Partidas' });
+
+  document.getElementById('tabs').innerHTML = abas.map((a, idx) =>
+    `<div class="tab ${idx === 0 ? 'active' : ''}" data-tab="${a.id}">${a.label}</div>`
+  ).join('');
+
+  // esconde div da aba Partidas se não há permissão
+  if (!verPartidas) document.getElementById('t-partidas').style.display = 'none';
+
+  // dropdown de modalidades
+  const mods = modalidadesDoCampeonato(campId);
+  const modSel = document.getElementById('modSel');
+
+  if (mods.length === 0) {
+    document.querySelector('.container').insertAdjacentHTML('beforeend', `
+      <div class="empty" style="margin-top:24px">
+        Este evento ainda não tem modalidades cadastradas.
+        ${ehOrgDoCamp ? '<br/>Edite o evento e adicione pelo menos uma modalidade.' : ''}
+      </div>`);
+    // esconde a seção de aba e seletor
+    document.querySelector('.tabs').style.display = 'none';
+    document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+    document.getElementById('modSel').parentElement.style.display = 'none';
+    throw new Error('sem modalidades');
+  }
+
+  modSel.innerHTML = mods.map(m => `<option value="${m.id}">${m.modalidade.nome} (${m.formato})</option>`).join('');
+  let cmId = parseInt(modSel.value);
+  modSel.addEventListener('change', () => { cmId = parseInt(modSel.value); renderAll(); });
+
+  // tabs handler
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('t-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ---------- RENDER ----------
+  function renderAll() {
+    renderEquipes();
+    renderGrupos();
+    renderBracket();
+    if (verPartidas) renderPartidas();
+  }
+
+  function renderEquipes() {
+    const inscs = inscricoesDe(cmId);
+    const cm = DB.find('campeonatoModalidades', cmId);
+    const vagasUsadas = inscs.filter(i => i.status === 'CONFIRMADA').length;
+
+    // toolbar com ações administrativas: só pro organizador do evento
+    let acoesOrg = '';
+    if (podeGerenciar) {
+      acoesOrg = `
+        <div class="toolbar">
+          <div><b>${vagasUsadas}/${cm.vagas}</b> vagas preenchidas</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm btn-accent" id="btnSortear">Sortear grupos</button>
+            <button class="btn btn-sm btn-primary" id="btnGerarJogos">Gerar jogos dos grupos</button>
+            <button class="btn btn-sm btn-ghost" id="btnMataMata">Gerar mata-mata</button>
+          </div>
+        </div>`;
+    } else {
+      acoesOrg = `<div class="toolbar"><div><b>${vagasUsadas}/${cm.vagas}</b> vagas preenchidas</div></div>`;
+    }
+
+    // monta cabeçalho dinâmico
+    const cols = ['Equipe', 'Atlética', 'Status'];
+    if (verPagamento) cols.push('Pagamento');
+    if (podeGerenciar) cols.push('Ações');
+    const thead = cols.map(c => `<th>${c}</th>`).join('');
+
+    const linhas = inscs.map(i => {
+      const eq = DB.find('equipes', i.equipe_id);
+      const atl = DB.find('atleticas', eq.atletica_id);
+      let cells = `
+        <td>${eq.nome}</td>
+        <td>${atl.nome}</td>
+        <td>${badgeStatus(i.status)}</td>`;
+      if (verPagamento) {
+        const pag = pagoDe(i.id);
+        cells += `<td>${pag ? fmtMoeda(pag.valor) + ' (' + pag.metodo + ')' : '—'}</td>`;
+      }
+      if (podeGerenciar) {
+        const acoes = i.status === 'PENDENTE'
+          ? `<button class="btn btn-sm btn-primary" onclick="aprovar(${i.id})">Aprovar</button>
+             <button class="btn btn-sm btn-danger"  onclick="recusar(${i.id})">Recusar</button>`
+          : '';
+        cells += `<td>${acoes}</td>`;
+      }
+      return `<tr>${cells}</tr>`;
+    }).join('');
+
+    // botão de inscrever só para líder
+    const btnInscrever = podeInscrever
+      ? `<p style="margin-top:12px"><a href="inscricao.html?cmId=${cmId}" class="btn btn-primary">+ Inscrever equipe</a></p>`
+      : '';
+
+    document.getElementById('t-equipes').innerHTML = `
+      ${acoesOrg}
+      ${inscs.length === 0
+        ? `<div class="empty">Nenhuma equipe inscrita ainda.${podeInscrever
+            ? `<br/><a href="inscricao.html?cmId=${cmId}" class="btn btn-primary" style="margin-top:12px">Inscrever equipe</a>`
+            : ''}</div>`
+        : `<table><thead><tr>${thead}</tr></thead><tbody>${linhas}</tbody></table>${btnInscrever}`}
+    `;
+
+    if (podeGerenciar) {
+      document.getElementById('btnSortear').onclick = () => {
+        if (!confirm('Sortear grupos? Isso vai redistribuir as equipes confirmadas.')) return;
+        sortearGrupos(cmId); renderAll();
+      };
+      document.getElementById('btnGerarJogos').onclick = () => {
+        if (!confirm('Gerar todas as partidas da fase de grupos? Isso substitui as partidas anteriores.')) return;
+        gerarPartidasGrupos(cmId); renderAll();
+      };
+      document.getElementById('btnMataMata').onclick = () => {
+        if (!confirm('Gerar chaveamento do mata-mata com os 1º e 2º de cada grupo?')) return;
+        gerarMataMata(cmId); renderAll();
+      };
+    }
+  }
+
+  window.aprovar = (id) => { DB.update('inscricoes', id, { status: 'CONFIRMADA' }); renderAll(); };
+  window.recusar = (id) => { DB.update('inscricoes', id, { status: 'RECUSADA' }); renderAll(); };
+
+  function renderGrupos() {
+    const grupos = DB.where('grupos', g => g.campeonato_modalidade_id === cmId);
+    if (grupos.length === 0) {
+      document.getElementById('t-grupos').innerHTML =
+        `<div class="empty">Nenhum grupo sorteado ainda.${podeGerenciar
+          ? ' Vá na aba "Equipes" e clique em "Sortear grupos".'
+          : ''}</div>`;
+      return;
+    }
+
+    document.getElementById('t-grupos').innerHTML = grupos.map(g => {
+      const tabela = classificacaoGrupo(g.id);
+      const linhas = tabela.map((t, idx) => {
+        const eq = DB.find('equipes', t.equipe_id);
+        const destaque = idx < 2 ? 'style="color:var(--success);font-weight:600"' : '';
+        return `<tr ${destaque}>
+          <td>${idx+1}º</td>
+          <td>${eq.nome}</td>
+          <td class="num">${t.j}</td>
+          <td class="num">${t.v}</td>
+          <td class="num">${t.e}</td>
+          <td class="num">${t.d}</td>
+          <td class="num">${t.gp}</td>
+          <td class="num">${t.gc}</td>
+          <td class="num">${t.saldo}</td>
+          <td class="num"><b>${t.pontos}</b></td>
+        </tr>`;
+      }).join('');
+      return `
+        <div class="section">
+          <h2>${g.nome}</h2>
+          <table>
+            <thead><tr>
+              <th></th><th>Equipe</th>
+              <th class="num">J</th><th class="num">V</th><th class="num">E</th><th class="num">D</th>
+              <th class="num">GP</th><th class="num">GC</th><th class="num">SG</th><th class="num">Pts</th>
+            </tr></thead>
+            <tbody>${linhas || '<tr><td colspan="10" style="text-align:center;color:var(--muted)">Sem equipes</td></tr>'}</tbody>
+          </table>
+        </div>`;
+    }).join('');
+  }
+
+  function renderBracket() {
+    const partidasMM = DB.where('partidas', p => p.campeonato_modalidade_id === cmId && p.fase !== 'GRUPOS');
+    if (partidasMM.length === 0) {
+      document.getElementById('t-bracket').innerHTML =
+        `<div class="empty">O mata-mata ainda não foi gerado.</div>`;
+      return;
+    }
+    const fases = ['QUARTAS','SEMI','FINAL','TERCEIRO'];
+    const html = fases.map(fase => {
+      const ps = partidasMM.filter(p => p.fase === fase);
+      if (ps.length === 0) return '';
+      const matches = ps.map(p => {
+        const m = DB.find('equipes', p.mandante_id);
+        const v = DB.find('equipes', p.visitante_id);
+        const winM = p.vencedor_id === p.mandante_id ? 'winner' : '';
+        const winV = p.vencedor_id === p.visitante_id ? 'winner' : '';
+        return `<div class="bracket-match">
+          <div class="bracket-team ${winM}">
+            <span>${m.nome}</span><span>${p.placar_mandante ?? '-'}</span>
+          </div>
+          <div class="bracket-team ${winV}">
+            <span>${v.nome}</span><span>${p.placar_visitante ?? '-'}</span>
+          </div>
+        </div>`;
+      }).join('');
+      return `<div class="bracket-round"><h4>${fase}</h4>${matches}</div>`;
+    }).join('');
+    document.getElementById('t-bracket').innerHTML = `<div class="bracket">${html}</div>`;
+  }
+
+  let partidaEditandoId = null;
+  function renderPartidas() {
+    const ps = DB.where('partidas', p => p.campeonato_modalidade_id === cmId);
+    if (ps.length === 0) {
+      document.getElementById('t-partidas').innerHTML =
+        `<div class="empty">Nenhuma partida cadastrada ainda.</div>`;
+      return;
+    }
+    const linhas = ps.map(p => {
+      const m = DB.find('equipes', p.mandante_id);
+      const v = DB.find('equipes', p.visitante_id);
+      const placar = p.status === 'FINALIZADA'
+        ? `${p.placar_mandante} × ${p.placar_visitante}`
+        : '— × —';
+      const acoes = podeGerenciar
+        ? `<button class="btn btn-sm btn-primary" onclick="abrirPlacar(${p.id})">Lançar placar</button>`
+        : '';
+      return `<tr>
+        <td>${p.fase}</td>
+        <td>${m.nome}</td>
+        <td class="num"><b>${placar}</b></td>
+        <td>${v.nome}</td>
+        <td>${badgeStatus(p.status)}</td>
+        <td>${acoes}</td>
+      </tr>`;
+    }).join('');
+    document.getElementById('t-partidas').innerHTML = `
+      <table>
+        <thead><tr><th>Fase</th><th>Mandante</th><th class="num">Placar</th><th>Visitante</th><th>Status</th><th></th></tr></thead>
+        <tbody>${linhas}</tbody>
+      </table>`;
+  }
+
+  window.abrirPlacar = (id) => {
+    partidaEditandoId = id;
+    const p = DB.find('partidas', id);
+    const m = DB.find('equipes', p.mandante_id);
+    const v = DB.find('equipes', p.visitante_id);
+    document.getElementById('lblMandante').textContent = m.nome;
+    document.getElementById('lblVisitante').textContent = v.nome;
+    document.getElementById('placarM').value = p.placar_mandante ?? 0;
+    document.getElementById('placarV').value = p.placar_visitante ?? 0;
+    document.getElementById('modalPartidaInfo').textContent = `${p.fase} • ${m.nome} × ${v.nome}`;
+    document.getElementById('modal-placar').classList.add('open');
+  };
+  document.getElementById('modalCancel').onclick = () =>
+    document.getElementById('modal-placar').classList.remove('open');
+  document.getElementById('modalSave').onclick = () => {
+    const m = parseInt(document.getElementById('placarM').value) || 0;
+    const v = parseInt(document.getElementById('placarV').value) || 0;
+    registrarPlacar(partidaEditandoId, m, v);
+    document.getElementById('modal-placar').classList.remove('open');
+    renderAll();
+  };
+
+  // ---------- Avisos contextuais ----------
+  if (!u) {
+    document.getElementById('alertaOrg').innerHTML = `
+      <div class="notice info">Você está navegando como visitante.
+        <a href="login.html">Entre</a> ou <a href="signup.html">crie uma conta</a> para interagir com o evento.</div>`;
+  } else if (u.tipo === 'ORGANIZADOR' && !ehOrgDoCamp) {
+    document.getElementById('alertaOrg').innerHTML = `
+      <div class="notice info">Você está vendo um evento de outro organizador. Ações administrativas estão desabilitadas.</div>`;
+  } else if (u.tipo === 'ADMIN') {
+    document.getElementById('alertaOrg').innerHTML = `
+      <div class="notice info">Modo administrador — visualização completa, sem ações de gerenciamento esportivo.</div>`;
+  }
+
+  renderAll();
+</script>
+
+</body>
+</html>

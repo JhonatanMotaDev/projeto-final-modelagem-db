@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>UniCopa — Gestão de Competições Universitárias</title>
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" style="text-decoration:none;color:#fff">
+    <div class="brand">
+      <img src="assets/icon.png" alt="UniCopa Logo" class="brand-logo" />
+      <span class="brand-text">UniCopa</span>
+    </div>
+  </a>
+  <div class="nav-links" id="nav-auth"></div>
+</nav>
+
+<section class="hero">
+  <h1>A plataforma de competições universitárias</h1>
+  <p>
+    Centralize inscrições, equipes, modalidades, tabelas de jogos e resultados.
+    Acabe com planilhas, formulários soltos e grupos de WhatsApp — gerencie sua
+    copa entre atléticas em um único ambiente digital.
+  </p>
+  <div class="cta-row" id="hero-cta"></div>
+</section>
+
+<div class="container">
+
+  <div class="section">
+    <h2>Como funciona</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>1. Cadastre-se</h3>
+        <p class="meta">Crie sua conta como <b>organizador</b>, <b>líder de equipe</b> ou <b>espectador</b>.</p>
+      </div>
+      <div class="card">
+        <h3>2. Crie seu evento</h3>
+        <p class="meta">Organizadores cadastram o torneio. A solicitação é enviada para o <b>admin do sistema</b>, que aprova antes do evento ir ao ar.</p>
+      </div>
+      <div class="card">
+        <h3>3. Inscreva sua equipe</h3>
+        <p class="meta">Líderes cadastram a equipe e se inscrevem no evento. A inscrição precisa ser <b>aprovada pelo organizador</b> do torneio.</p>
+      </div>
+      <div class="card">
+        <h3>4. Compita e acompanhe</h3>
+        <p class="meta">Sorteio de grupos, chaveamento, placar, classificação — tudo automático.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Eventos em destaque</h2>
+    <div id="campeonatos-publicos" class="cards"></div>
+  </div>
+
+  <div class="section">
+    <h2>Planos da plataforma</h2>
+    <p class="page-subtitle">Modelo flexível: pague apenas quando faturar.</p>
+    <div class="plans" id="plans"></div>
+  </div>
+
+  <div class="section" id="final-cta" style="text-align:center;padding:40px 0">
+    <h2 style="justify-content:center">Pronto para começar?</h2>
+    <p style="color:var(--muted);max-width:560px;margin:0 auto 20px">
+      Crie sua conta em menos de um minuto e cadastre seu primeiro evento.
+    </p>
+    <a href="pages/signup.html" class="btn btn-accent">Criar conta grátis</a>
+  </div>
+
+</div>
+
+<footer style="background:var(--primary-dark);color:#fff;padding:24px;text-align:center;font-size:0.9rem;opacity:0.9">
+  UniCopa — Plataforma de gestão de competições universitárias • Trabalho de Banco de Dados
+</footer>
+
+<script src="js/seed.js"></script>
+<script src="js/storage.js"></script>
+<script>
+  renderAuthNav('nav-auth', '');
+
+  // CTAs do hero / final-cta dependem do login
+  const usrLogado = DB.usuarioAtual();
+  const heroCta = document.getElementById('hero-cta');
+  const finalCta = document.getElementById('final-cta');
+  if (!usrLogado) {
+    heroCta.innerHTML = `
+      <a href="pages/signup.html" class="btn btn-accent">Criar conta grátis</a>
+      <a href="pages/login.html" class="btn btn-ghost" style="color:#fff;border-color:#fff">Entrar</a>
+    `;
+  } else {
+    // já logado: mostra um CTA contextual
+    const destino = usrLogado.tipo === 'ADMIN'       ? 'pages/admin.html'
+                  : usrLogado.tipo === 'ORGANIZADOR' ? 'pages/dashboard.html'
+                  : usrLogado.tipo === 'LIDER'      ? 'pages/equipe-nova.html'
+                  : null;
+    heroCta.innerHTML = destino
+      ? `<span style="color:#fff;opacity:0.9;margin-right:12px;align-self:center">Olá, ${usrLogado.nome.split(' ')[0]}!</span>
+         <a href="${destino}" class="btn btn-accent">Ir para meu painel</a>`
+      : `<span style="color:#fff;opacity:0.9">Olá, ${usrLogado.nome.split(' ')[0]}! Aproveite os eventos abaixo.</span>`;
+    finalCta.style.display = 'none';
+  }
+
+  // listar somente campeonatos públicos (aprovados)
+  const camps = DB.where('campeonatos', c =>
+    c.status === 'INSCRICOES' || c.status === 'EM_ANDAMENTO' || c.status === 'FINALIZADO'
+  );
+  const root = document.getElementById('campeonatos-publicos');
+  root.innerHTML = camps.length === 0
+    ? '<div class="empty">Nenhum evento publicado ainda.</div>'
+    : camps.map(c => {
+        const org = DB.find('organizadores', c.organizador_id);
+        const mods = modalidadesDoCampeonato(c.id);
+        const nomeMods = mods.map(m => m.modalidade.nome).join(', ');
+        return `
+          <div class="card">
+            <h3>${c.nome}</h3>
+            <p class="meta">
+              ${org.razao_social}<br/>
+              <b>${mods.length}</b> modalidade(s): ${nomeMods || '<i>sem modalidades</i>'}<br/>
+              ${badgeStatus(c.tipo)} ${badgeStatus(c.status)}
+            </p>
+            <a href="pages/campeonato.html?id=${c.id}" class="btn btn-sm btn-primary">Ver evento</a>
+          </div>
+        `;
+      }).join('');
+  // contador resumido acima da grade
+  const headerStats = document.querySelector('#campeonatos-publicos').previousElementSibling;
+  if (headerStats && headerStats.tagName === 'H2') {
+    const totalMods = camps.reduce((acc, c) => acc + modalidadesDoCampeonato(c.id).length, 0);
+    headerStats.insertAdjacentHTML('beforeend',
+      ` <span style="font-size:0.85rem;color:var(--muted);font-weight:400">— ${camps.length} evento(s), ${totalMods} modalidade(s) disputadas</span>`);
+  }
+
+  // planos
+  const planos = DB.all('planos');
+  // identifica organizador e plano atual (se logado como organizador)
+  let orgAtual = null;
+  let planoAtualId = null;
+  if (usrLogado && usrLogado.tipo === 'ORGANIZADOR') {
+    const orgs = DB.where('organizadores', o => o.usuario_admin_id === usrLogado.id);
+    if (orgs.length > 0) {
+      orgAtual = orgs[0];
+      const planoAtual = planoDe(orgAtual.id);
+      if (planoAtual) planoAtualId = planoAtual.id;
+    }
+  }
+
+  document.getElementById('plans').innerHTML = planos.map((p) => {
+    const featured = p.tipo === 'POR_INSCRICAO' ? 'featured' : '';
+    const preco = p.tipo === 'FREE_TIER_COM_TAXA'
+      ? `<div class="price">${fmtMoeda(p.valor_mensal)}<span>/mês</span></div>`
+      : `<div class="price">${p.percentual_inscricao}%<span> por inscrição</span></div>`;
+    const desc = p.tipo === 'FREE_TIER_COM_TAXA'
+      ? `<ul>
+           <li>Para eventos <b>gratuitos</b></li>
+           <li>Acesso a todos os recursos</li>
+           <li>Mensalidade fixa</li>
+           <li>Sem cobrança sobre as equipes</li>
+         </ul>`
+      : `<ul>
+           <li>Para eventos <b>pagos</b></li>
+           <li>Sem mensalidade</li>
+           <li>Cobramos só quando você fatura</li>
+           <li>Receita líquida automática</li>
+         </ul>`;
+
+    // botão depende do estado do usuário
+    let btn = '';
+    if (!usrLogado) {
+      btn = `<a href="pages/assinar.html?plano=${p.id}" class="btn btn-primary">Assinar este plano</a>`;
+    } else if (orgAtual) {
+      if (planoAtualId === p.id) {
+        btn = `<span class="badge badge-success" style="padding:10px 16px;font-size:0.9rem">✓ Plano atual</span>`;
+      } else {
+        btn = `<button class="btn btn-primary" onclick="trocarPlano(${p.id}, '${p.nome.replace(/'/g, "\\'")}')">Trocar para este plano</button>`;
+      }
+    } else if (usrLogado.tipo === 'LIDER' || usrLogado.tipo === 'ESPECTADOR') {
+      btn = `<p style="font-size:0.8rem;color:var(--muted);text-align:center;margin:0">Planos são para organizadores</p>`;
+    }
+    return `
+      <div class="plan ${featured}">
+        <h3>${p.nome}</h3>
+        ${preco}
+        ${desc}
+        ${btn}
+      </div>`;
+  }).join('');
+
+  // handler de troca de plano
+  window.trocarPlano = (planoId, nomePlano) => {
+    if (!orgAtual) return;
+    if (!confirm(`Trocar para o plano "${nomePlano}"? A assinatura atual será encerrada e uma nova entra em vigor hoje.`)) return;
+    trocarPlanoOrganizador(orgAtual.id, planoId);
+    alert(`Plano alterado para "${nomePlano}".`);
+    location.reload();
+  };
+</script>
+
+</body>
+</html>

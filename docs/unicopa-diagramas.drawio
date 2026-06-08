@@ -1,0 +1,633 @@
+<mxfile host="app.diagrams.net" modified="2026-06-07T00:00:00.000Z" agent="claude" version="22.0.0">
+  <diagram name="ER" id="er">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ======= ENTIDADES ======= -->
+        <mxCell id="usuario" value="USUARIO" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="universidade" value="UNIVERSIDADE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13" vertex="1" parent="1">
+          <mxGeometry x="280" y="40" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="modalidade" value="MODALIDADE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=13" vertex="1" parent="1">
+          <mxGeometry x="520" y="40" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="plano" value="PLANO_ASSINATURA" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13" vertex="1" parent="1">
+          <mxGeometry x="760" y="40" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="organizador" value="ORGANIZADOR" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13" vertex="1" parent="1">
+          <mxGeometry x="40" y="180" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="atletica" value="ATLETICA" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13" vertex="1" parent="1">
+          <mxGeometry x="280" y="180" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="campeonato" value="CAMPEONATO" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=13" vertex="1" parent="1">
+          <mxGeometry x="520" y="180" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="assinatura" value="ASSINATURA_ORGANIZADOR" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=12" vertex="1" parent="1">
+          <mxGeometry x="760" y="180" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="fatura" value="FATURA" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13" vertex="1" parent="1">
+          <mxGeometry x="40" y="320" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="equipe" value="EQUIPE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=13" vertex="1" parent="1">
+          <mxGeometry x="280" y="320" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="campmod" value="CAMPEONATO_MODALIDADE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=12" vertex="1" parent="1">
+          <mxGeometry x="520" y="320" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="taxa" value="TAXA_PLATAFORMA" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13" vertex="1" parent="1">
+          <mxGeometry x="40" y="460" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="jogador" value="JOGADOR" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=13" vertex="1" parent="1">
+          <mxGeometry x="280" y="460" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="grupo" value="GRUPO" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=13" vertex="1" parent="1">
+          <mxGeometry x="520" y="460" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="inscricao" value="INSCRICAO" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=13" vertex="1" parent="1">
+          <mxGeometry x="760" y="460" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="pagamento" value="PAGAMENTO" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13" vertex="1" parent="1">
+          <mxGeometry x="760" y="600" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="partida" value="PARTIDA" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;fontSize=13" vertex="1" parent="1">
+          <mxGeometry x="280" y="620" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="evento" value="EVENTO_PARTIDA" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;fontSize=13" vertex="1" parent="1">
+          <mxGeometry x="520" y="620" width="180" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ======= RELACIONAMENTOS (edges) ======= -->
+        <mxCell id="r1" value="abriga (1,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="universidade" target="atletica">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" value="atua como (0,1)" style="endArrow=ERzeroToOne;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="atletica" target="organizador">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" value="administra (0,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="usuario" target="organizador">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r4" value="aprova (0,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11;dashed=1" edge="1" parent="1" source="usuario" target="campeonato">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r5" value="contrata (0,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="organizador" target="assinatura">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r6" value="base de (0,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="plano" target="assinatura">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r7" value="cria (0,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="organizador" target="campeonato">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r8" value="recebe (0,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="organizador" target="fatura">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r9" value="oferece (1,N)" style="endArrow=ERmany;startArrow=ERmandOne;html=1;fontSize=11" edge="1" parent="1" source="campeonato" target="campmod">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r10" value="aparece em (0,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="modalidade" target="campmod">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r11" value="organiza-se em (0,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="campmod" target="grupo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r12" value="recebe (0,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="campmod" target="inscricao">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r13" value="lidera (0,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="usuario" target="equipe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r14" value="representa (0,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="atletica" target="equipe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r15" value="contém (1,N)" style="endArrow=ERmany;startArrow=ERmandOne;html=1;fontSize=11" edge="1" parent="1" source="equipe" target="jogador">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r16" value="realiza (0,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="equipe" target="inscricao">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r17" value="agrupa (0,N)" style="endArrow=ERmany;startArrow=ERzeroToOne;html=1;fontSize=11" edge="1" parent="1" source="grupo" target="inscricao">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r18" value="gera (0,1)" style="endArrow=ERzeroToOne;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="inscricao" target="pagamento">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r19" value="origina (0,1)" style="endArrow=ERzeroToOne;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="pagamento" target="taxa">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r20" value="consolida (0,N)" style="endArrow=ERmany;startArrow=ERzeroToOne;html=1;fontSize=11" edge="1" parent="1" source="fatura" target="taxa">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r21" value="disputa (0,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="campmod" target="partida">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r22" value="mandante (0,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="equipe" target="partida">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r23" value="visitante (0,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11;curved=1" edge="1" parent="1" source="equipe" target="partida">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="180" y="540" />
+              <mxPoint x="180" y="700" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r24" value="vencedor (0,N)" style="endArrow=ERmany;startArrow=ERzeroToOne;html=1;fontSize=11;dashed=1;curved=1" edge="1" parent="1" source="equipe" target="partida">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="500" y="540" />
+              <mxPoint x="500" y="700" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r25" value="possui (0,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11" edge="1" parent="1" source="partida" target="evento">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r26" value="autora de (0,N)" style="endArrow=ERmany;startArrow=ERone;html=1;fontSize=11;curved=1" edge="1" parent="1" source="equipe" target="evento">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="700" y="540" />
+              <mxPoint x="700" y="700" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r27" value="participa de (0,N)" style="endArrow=ERmany;startArrow=ERzeroToOne;html=1;fontSize=11" edge="1" parent="1" source="jogador" target="evento">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ======= LEGENDA ======= -->
+        <mxCell id="leg-titulo" value="Legenda — notação Crow's Foot" style="text;html=1;fontStyle=1;fontSize=13" vertex="1" parent="1">
+          <mxGeometry x="1000" y="40" width="280" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg1" value="(1,1) — exatamente um&#10;(0,1) — zero ou um&#10;(1,N) — um ou muitos&#10;(0,N) — zero ou muitos" style="text;html=1;fontSize=11;align=left;verticalAlign=top" vertex="1" parent="1">
+          <mxGeometry x="1000" y="70" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="leg2" value="Cores:&#10;• Azul — atores/pessoas&#10;• Verde — competição&#10;• Vermelho — equipes&#10;• Amarelo — financeiro&#10;• Roxo — jogos" style="text;html=1;fontSize=11;align=left;verticalAlign=top" vertex="1" parent="1">
+          <mxGeometry x="1000" y="160" width="280" height="100" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram name="UML" id="uml">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1400" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ======= CLASSES UML ======= -->
+
+        <!-- Usuario -->
+        <mxCell id="c-usuario" value="Usuario" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;horizontalStack=0;collapsible=0;swimlaneFillColor=#ffffff;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="220" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="c-usuario-attr" value="+ id: int «PK»&#10;+ nome: string&#10;+ email: string «unique»&#10;+ senha: string&#10;+ tipo: TipoUsuario&#10;+ criado_em: datetime" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-usuario">
+          <mxGeometry y="26" width="220" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c-usuario-met" value="+ autenticar(email, senha): bool&#10;+ alterarTipo(novo): void" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-usuario">
+          <mxGeometry y="126" width="220" height="54" as="geometry" />
+        </mxCell>
+
+        <!-- Universidade -->
+        <mxCell id="c-uni" value="Universidade" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;startSize=26;swimlaneFillColor=#ffffff;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="300" y="40" width="220" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c-uni-attr" value="+ id: int «PK»&#10;+ nome: string&#10;+ natureza: {PUBLICA, PRIVADA}&#10;+ cidade: string&#10;+ estado: char(2)" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="c-uni" parent="c-uni">
+          <mxGeometry y="26" width="220" height="104" as="geometry" />
+        </mxCell>
+
+        <!-- Atletica -->
+        <mxCell id="c-atl" value="Atletica" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;startSize=26;swimlaneFillColor=#ffffff;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="560" y="40" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c-atl-attr" value="+ id: int «PK»&#10;+ universidade_id: int «FK»&#10;+ nome: string&#10;+ sigla: string" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-atl">
+          <mxGeometry y="26" width="220" height="84" as="geometry" />
+        </mxCell>
+
+        <!-- Organizador -->
+        <mxCell id="c-org" value="Organizador" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;startSize=26;swimlaneFillColor=#ffffff;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="820" y="40" width="240" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="c-org-attr" value="+ id: int «PK»&#10;+ usuario_admin_id: int «FK»&#10;+ atletica_id: int [0..1] «FK»&#10;+ razao_social: string&#10;+ cnpj: string [0..1]" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-org">
+          <mxGeometry y="26" width="240" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="c-org-met" value="+ criarCampeonato(): Campeonato&#10;+ aprovarInscricao(insc): void&#10;+ resumoFinanceiro(): Decimal" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-org">
+          <mxGeometry y="116" width="240" height="64" as="geometry" />
+        </mxCell>
+
+        <!-- PlanoAssinatura -->
+        <mxCell id="c-plano" value="PlanoAssinatura" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;startSize=26;swimlaneFillColor=#ffffff;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="40" width="240" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c-plano-attr" value="+ id: int «PK»&#10;+ nome: string&#10;+ tipo: {FREE_TIER, POR_INSCRICAO}&#10;+ valor_mensal: decimal&#10;+ percentual_inscricao: decimal&#10;+ ativo: bool" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-plano">
+          <mxGeometry y="26" width="240" height="104" as="geometry" />
+        </mxCell>
+
+        <!-- Assinatura -->
+        <mxCell id="c-ass" value="AssinaturaOrganizador" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;startSize=26;swimlaneFillColor=#ffffff;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="40" width="240" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c-ass-attr" value="+ id: int «PK»&#10;+ organizador_id: int «FK»&#10;+ plano_id: int «FK»&#10;+ inicio: date&#10;+ fim: date [0..1]&#10;+ status: {ATIVA, CANCELADA, SUSPENSA}" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-ass">
+          <mxGeometry y="26" width="240" height="104" as="geometry" />
+        </mxCell>
+
+        <!-- Modalidade -->
+        <mxCell id="c-mod" value="Modalidade" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;startSize=26;swimlaneFillColor=#ffffff;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="220" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="c-mod-attr" value="+ id: int «PK»&#10;+ nome: string «unique»&#10;+ descricao: string" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-mod">
+          <mxGeometry y="26" width="220" height="64" as="geometry" />
+        </mxCell>
+
+        <!-- Campeonato -->
+        <mxCell id="c-camp" value="Campeonato" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;startSize=26;swimlaneFillColor=#ffffff;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="300" y="260" width="260" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="c-camp-attr" value="+ id: int «PK»&#10;+ organizador_id: int «FK»&#10;+ nome: string&#10;+ ano: int&#10;+ tipo: {PAGO, GRATUITO}&#10;+ valor_inscricao_padrao: decimal&#10;+ data_inicio: date&#10;+ data_fim: date&#10;+ status: StatusCampeonato&#10;+ aprovado_por_id: int [0..1] «FK»&#10;+ aprovado_em: datetime [0..1]&#10;+ motivo_reprovacao: string [0..1]" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-camp">
+          <mxGeometry y="26" width="260" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="c-camp-met" value="+ submeterAprovacao(): void&#10;+ aprovar(adminId): void&#10;+ reprovar(adminId, motivo): void" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-camp">
+          <mxGeometry y="206" width="260" height="44" as="geometry" />
+        </mxCell>
+
+        <!-- CampeonatoModalidade -->
+        <mxCell id="c-cm" value="CampeonatoModalidade" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;startSize=26;swimlaneFillColor=#ffffff;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="600" y="260" width="260" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="c-cm-attr" value="+ id: int «PK»&#10;+ campeonato_id: int «FK»&#10;+ modalidade_id: int «FK»&#10;+ formato: Formato&#10;+ vagas: int&#10;+ numero_grupos: int&#10;+ regulamento: text&#10;«unique (campeonato_id, modalidade_id)»" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-cm">
+          <mxGeometry y="26" width="260" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c-cm-met" value="+ sortearGrupos(): void&#10;+ gerarMataMata(): void" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-cm">
+          <mxGeometry y="156" width="260" height="44" as="geometry" />
+        </mxCell>
+
+        <!-- Grupo -->
+        <mxCell id="c-gru" value="Grupo" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;startSize=26;swimlaneFillColor=#ffffff;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="900" y="260" width="220" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="c-gru-attr" value="+ id: int «PK»&#10;+ campeonato_modalidade_id: int «FK»&#10;+ nome: string «Ex.: Grupo A»" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-gru">
+          <mxGeometry y="26" width="220" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="c-gru-met" value="+ classificacao(): List&lt;Equipe&gt;" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-gru">
+          <mxGeometry y="90" width="220" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Equipe -->
+        <mxCell id="c-eq" value="Equipe" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;startSize=26;swimlaneFillColor=#ffffff;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="260" width="220" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="c-eq-attr" value="+ id: int «PK»&#10;+ nome: string&#10;+ lider_id: int «FK»&#10;+ atletica_id: int «FK»" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-eq">
+          <mxGeometry y="26" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="c-eq-met" value="+ adicionarJogador(j): void&#10;+ inscreverEm(cm): Inscricao" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-eq">
+          <mxGeometry y="100" width="220" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Jogador -->
+        <mxCell id="c-jog" value="Jogador" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;startSize=26;swimlaneFillColor=#ffffff;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="1420" y="260" width="220" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c-jog-attr" value="+ id: int «PK»&#10;+ equipe_id: int «FK»&#10;+ nome: string&#10;+ matricula: string&#10;+ documento: string&#10;+ posicao: string" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-jog">
+          <mxGeometry y="26" width="220" height="104" as="geometry" />
+        </mxCell>
+
+        <!-- Inscricao -->
+        <mxCell id="c-ins" value="Inscricao" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;startSize=26;swimlaneFillColor=#ffffff;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="40" y="560" width="260" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="c-ins-attr" value="+ id: int «PK»&#10;+ equipe_id: int «FK»&#10;+ campeonato_modalidade_id: int «FK»&#10;+ grupo_id: int [0..1] «FK»&#10;+ status: StatusInscricao&#10;+ data_inscricao: datetime&#10;«unique (equipe_id, cm_id)»" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-ins">
+          <mxGeometry y="26" width="260" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="c-ins-met" value="+ confirmar(): void&#10;+ recusar(motivo): void&#10;+ cancelar(): void" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-ins">
+          <mxGeometry y="150" width="260" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Pagamento -->
+        <mxCell id="c-pag" value="Pagamento" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;startSize=26;swimlaneFillColor=#ffffff;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="340" y="560" width="240" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="c-pag-attr" value="+ id: int «PK»&#10;+ inscricao_id: int «FK, unique»&#10;+ valor: decimal&#10;+ metodo: MetodoPagamento&#10;+ pago_em: datetime" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-pag">
+          <mxGeometry y="26" width="240" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="c-pag-met" value="+ processar(): TaxaPlataforma" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-pag">
+          <mxGeometry y="116" width="240" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- TaxaPlataforma -->
+        <mxCell id="c-tax" value="TaxaPlataforma" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;startSize=26;swimlaneFillColor=#ffffff;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="620" y="560" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="c-tax-attr" value="+ id: int «PK»&#10;+ pagamento_id: int «FK, unique»&#10;+ percentual_aplicado: decimal&#10;+ valor: decimal&#10;+ fatura_id: int [0..1] «FK»&#10;+ criado_em: datetime" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-tax">
+          <mxGeometry y="26" width="240" height="114" as="geometry" />
+        </mxCell>
+
+        <!-- Fatura -->
+        <mxCell id="c-fat" value="Fatura" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;startSize=26;swimlaneFillColor=#ffffff;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="900" y="560" width="240" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="c-fat-attr" value="+ id: int «PK»&#10;+ organizador_id: int «FK»&#10;+ periodo: char(7) «AAAA-MM»&#10;+ valor_total: decimal&#10;+ status: {ABERTA, PAGA, VENCIDA}&#10;+ emitida_em: datetime&#10;+ vence_em: date" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-fat">
+          <mxGeometry y="26" width="240" height="114" as="geometry" />
+        </mxCell>
+        <mxCell id="c-fat-met" value="+ consolidar(): void&#10;+ marcarPaga(): void" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-fat">
+          <mxGeometry y="140" width="240" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Partida -->
+        <mxCell id="c-par" value="Partida" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;startSize=26;swimlaneFillColor=#ffffff;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="560" width="240" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="c-par-attr" value="+ id: int «PK»&#10;+ campeonato_modalidade_id: int «FK»&#10;+ fase: Fase&#10;+ mandante_id: int «FK→Equipe»&#10;+ visitante_id: int «FK→Equipe»&#10;+ placar_mandante: int [0..1]&#10;+ placar_visitante: int [0..1]&#10;+ vencedor_id: int [0..1] «FK→Equipe»&#10;+ data_partida: datetime&#10;+ status: StatusPartida" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-par">
+          <mxGeometry y="26" width="240" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="c-par-met" value="+ registrarPlacar(m, v): void&#10;+ cancelar(): void" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-par">
+          <mxGeometry y="196" width="240" height="44" as="geometry" />
+        </mxCell>
+
+        <!-- EventoPartida -->
+        <mxCell id="c-evt" value="EventoPartida" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;startSize=26;swimlaneFillColor=#ffffff;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="1460" y="560" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="c-evt-attr" value="+ id: int «PK»&#10;+ partida_id: int «FK»&#10;+ equipe_id: int «FK»&#10;+ jogador_id: int [0..1] «FK»&#10;+ tipo: TipoEvento&#10;+ minuto: int" style="text;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=11" vertex="1" parent="c-evt">
+          <mxGeometry y="26" width="240" height="134" as="geometry" />
+        </mxCell>
+
+        <!-- ======= ASSOCIAÇÕES UML (com multiplicidade) ======= -->
+        <mxCell id="a1" value="abriga" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-uni" target="c-atl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a1s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=11;background=#fff;" vertex="1" connectable="0" parent="a1">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a1t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=11;background=#fff;" vertex="1" connectable="0" parent="a1">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a2" value="atua como" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-atl" target="c-org">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a2s" value="1" style="edgeLabel;html=1;align=center;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a2">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a2t" value="0..1" style="edgeLabel;html=1;align=center;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a2">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a3" value="administra" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-usuario" target="c-org">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a3s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a3">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a3t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a3">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a4" value="aprova" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11;dashed=1" edge="1" parent="1" source="c-usuario" target="c-camp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a4s" value="1 ADMIN" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a4">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a4t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a4">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a5" value="contrata" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-org" target="c-ass">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a5s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a5">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a5t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a5">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a6" value="base de" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-plano" target="c-ass">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a6s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a6">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a6t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a6">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a7" value="cria" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-org" target="c-camp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a7s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a7">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a7t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a7">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a8" value="recebe" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-org" target="c-fat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a8s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a8">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a8t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a8">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a9" value="oferece" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-camp" target="c-cm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a9s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a9">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a9t" value="1..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a9">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a10" value="aparece em" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-mod" target="c-cm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a10s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a10">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a10t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a10">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a11" value="agrupa-se em" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-cm" target="c-gru">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a11s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a11">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a11t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a11">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a12" value="recebe" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-cm" target="c-ins">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a12s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a12">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a12t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a12">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a13" value="lidera" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-usuario" target="c-eq">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a13s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a13">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a13t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a13">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a14" value="representa" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-atl" target="c-eq">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a14s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a14">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a14t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a14">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a15" value="contém" style="endArrow=diamondThin;endFill=1;html=1;startSize=8;endSize=14;fontSize=11" edge="1" parent="1" source="c-eq" target="c-jog">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a15s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a15">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a15t" value="1..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a15">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a16" value="realiza" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-eq" target="c-ins">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a16s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a16">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a16t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a16">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a17" value="agrupa" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-gru" target="c-ins">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a17s" value="0..1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a17">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a17t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a17">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a18" value="gera" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-ins" target="c-pag">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a18s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a18">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a18t" value="0..1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a18">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a19" value="origina" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-pag" target="c-tax">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a19s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a19">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a19t" value="0..1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a19">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a20" value="consolida" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-fat" target="c-tax">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a20s" value="0..1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a20">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a20t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a20">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a21" value="disputa" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-cm" target="c-par">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a21s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a21">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a21t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a21">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a22" value="mandante" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-eq" target="c-par">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a22s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a22">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a22t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a22">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a23" value="visitante" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11;curved=1" edge="1" parent="1" source="c-eq" target="c-par">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1280" y="450" />
+              <mxPoint x="1280" y="500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a23s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a23">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a23t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a23">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a24" value="vencedor" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11;dashed=1;curved=1" edge="1" parent="1" source="c-eq" target="c-par">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1450" y="450" />
+              <mxPoint x="1450" y="510" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a24s" value="0..1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a24">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a24t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a24">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a25" value="possui" style="endArrow=diamondThin;endFill=1;html=1;startSize=8;endSize=14;fontSize=11" edge="1" parent="1" source="c-par" target="c-evt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a25s" value="1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a25">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a25t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a25">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a27" value="participa de" style="endArrow=open;html=1;startSize=8;endSize=8;fontSize=11" edge="1" parent="1" source="c-jog" target="c-evt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a27s" value="0..1" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a27">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a27t" value="0..*" style="edgeLabel;html=1;background=#fff;fontSize=11" vertex="1" connectable="0" parent="a27">
+          <mxGeometry x="0.7" relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

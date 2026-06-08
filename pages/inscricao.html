@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Inscrever equipe — UniCopa</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a href="../index.html" style="text-decoration:none;color:#fff">
+    <div class="brand"><span class="brand-logo">U</span> UniCopa</div>
+  </a>
+  <div class="nav-links" id="nav-auth"></div>
+</nav>
+
+<div class="container">
+
+  <h1 class="page-title">Inscrever equipe</h1>
+  <p class="page-subtitle" id="campInfo"></p>
+
+  <div id="alerta"></div>
+
+  <form id="form-insc" class="card" style="max-width:680px">
+    <div class="field">
+      <label>Modalidade do campeonato</label>
+      <select name="cm" id="selCM" required></select>
+    </div>
+
+    <div class="field">
+      <label>Sua equipe</label>
+      <select name="equipe" id="selEquipe" required></select>
+    </div>
+
+    <div class="notice info" id="infoPagto"></div>
+
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <a href="../index.html" class="btn btn-ghost">Cancelar</a>
+      <button type="submit" class="btn btn-accent" id="btnInscrever">Inscrever</button>
+    </div>
+  </form>
+
+</div>
+
+<!-- modal pagamento -->
+<div class="modal-overlay" id="modal-pag">
+  <div class="modal">
+    <h3>Pagamento da inscrição</h3>
+    <p id="modalValor" style="font-size:1.6rem;font-weight:700;color:var(--primary);margin:8px 0"></p>
+    <div class="field">
+      <label>Método de pagamento</label>
+      <select id="metodoPag">
+        <option value="PIX">PIX</option>
+        <option value="CARTAO">Cartão</option>
+        <option value="BOLETO">Boleto</option>
+      </select>
+    </div>
+    <p class="meta" style="color:var(--muted);font-size:0.85rem">
+      Este é um pagamento simulado para fins de demonstração.
+    </p>
+    <div class="actions">
+      <button class="btn btn-ghost" id="modalCancel">Cancelar</button>
+      <button class="btn btn-primary" id="modalSave">Confirmar pagamento</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/seed.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/billing.js"></script>
+<script>
+  renderAuthNav('nav-auth', '../');
+  const u = requireTipo('LIDER');
+  if (!u) throw new Error('not lider');
+
+  const params = new URLSearchParams(location.search);
+  const cmIdParam = params.get('cmId') ? parseInt(params.get('cmId')) : null;
+
+  {
+    // monta dropdown agrupado por evento (optgroup) — evita lista enorme e plana
+    const camps = DB.where('campeonatos', c => c.status === 'INSCRICOES');
+    const cms = [];
+    const selCM = document.getElementById('selCM');
+    selCM.innerHTML = camps.map(c => {
+      const mods = modalidadesDoCampeonato(c.id);
+      mods.forEach(m => cms.push({ cm: m, camp: c }));
+      const tipoLbl = c.tipo === 'PAGO' ? fmtMoeda(c.valor_inscricao_padrao) : 'gratuito';
+      if (mods.length === 0) return '';
+      return `<optgroup label="${c.nome} (${tipoLbl})">
+        ${mods.map(m =>
+          `<option value="${m.id}" ${cmIdParam === m.id ? 'selected' : ''}>${m.modalidade.nome}</option>`
+        ).join('')}
+      </optgroup>`;
+    }).join('');
+
+    // dropdown de equipes do líder
+    const eqs = DB.where('equipes', e => e.lider_id === u.id);
+    const selEq = document.getElementById('selEquipe');
+    if (eqs.length === 0) {
+      selEq.innerHTML = '<option value="">— nenhuma equipe cadastrada —</option>';
+      document.getElementById('btnInscrever').disabled = true;
+      document.getElementById('alerta').innerHTML = `
+        <div class="notice">
+          Você ainda não tem equipes. <a href="equipe-nova.html">Crie uma equipe</a> antes de se inscrever.
+        </div>`;
+    } else {
+      selEq.innerHTML = eqs.map(e => `<option value="${e.id}">${e.nome}</option>`).join('');
+    }
+
+    function atualizarInfo() {
+      const cmId = parseInt(selCM.value);
+      const found = cms.find(x => x.cm.id === cmId);
+      if (!found) return;
+      document.getElementById('campInfo').textContent =
+        `${found.camp.nome} • ${found.cm.modalidade.nome} • ${found.cm.formato}`;
+      if (found.camp.tipo === 'PAGO') {
+        document.getElementById('infoPagto').innerHTML =
+          `Inscrição: <b>${fmtMoeda(found.camp.valor_inscricao_padrao)}</b> — você fará o pagamento ao confirmar.`;
+      } else {
+        document.getElementById('infoPagto').innerHTML =
+          `Esta modalidade é <b>gratuita</b>. A inscrição será confirmada direto.`;
+      }
+    }
+    selCM.addEventListener('change', atualizarInfo);
+    atualizarInfo();
+
+    // submit
+    document.getElementById('form-insc').addEventListener('submit', ev => {
+      ev.preventDefault();
+      const cmId = parseInt(selCM.value);
+      const equipeId = parseInt(selEq.value);
+
+      // RN03: equipe já inscrita?
+      const dup = DB.where('inscricoes',
+        i => i.equipe_id === equipeId && i.campeonato_modalidade_id === cmId)[0];
+      if (dup) {
+        alert('Essa equipe já está inscrita nessa modalidade!');
+        return;
+      }
+
+      const found = cms.find(x => x.cm.id === cmId);
+
+      const insc = DB.insert('inscricoes', {
+        equipe_id: equipeId,
+        campeonato_modalidade_id: cmId,
+        grupo_id: null,
+        status: 'PENDENTE',
+        data_inscricao: new Date().toISOString().slice(0, 10)
+      });
+
+      if (found.camp.tipo === 'PAGO') {
+        // abre modal
+        document.getElementById('modalValor').textContent = fmtMoeda(found.camp.valor_inscricao_padrao);
+        document.getElementById('modal-pag').classList.add('open');
+        document.getElementById('modalSave').onclick = () => {
+          const metodo = document.getElementById('metodoPag').value;
+          confirmarPagamento(insc.id, metodo);
+          document.getElementById('modal-pag').classList.remove('open');
+          alert('Inscrição paga e confirmada!');
+          location.href = 'campeonato.html?id=' + found.camp.id;
+        };
+        document.getElementById('modalCancel').onclick = () => {
+          document.getElementById('modal-pag').classList.remove('open');
+          alert('Inscrição salva como PENDENTE.');
+          location.href = 'campeonato.html?id=' + found.camp.id;
+        };
+      } else {
+        // gratuito: confirma direto, sem taxa
+        DB.update('inscricoes', insc.id, { status: 'CONFIRMADA' });
+        alert('Inscrição confirmada!');
+        location.href = 'campeonato.html?id=' + found.camp.id;
+      }
+    });
+  }
+</script>
+
+</body>
+</html>

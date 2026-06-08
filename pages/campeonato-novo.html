@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Solicitar novo evento — UniCopa</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a href="../index.html" style="text-decoration:none;color:#fff">
+    <div class="brand"><span class="brand-logo">U</span> UniCopa</div>
+  </a>
+  <div class="nav-links" id="nav-auth"></div>
+</nav>
+
+<div class="container">
+
+  <h1 class="page-title">Solicitar novo evento</h1>
+  <p class="page-subtitle">Preencha os dados do torneio. A solicitação será enviada para aprovação do administrador antes de ser publicada.</p>
+
+  <div class="notice info">
+    ⓘ Após salvar, seu evento entra com status <b>PENDENTE DE APROVAÇÃO</b>.
+    O administrador da plataforma vai revisar e liberar para inscrições.
+  </div>
+
+  <div id="alerta"></div>
+
+  <form id="form-camp" class="card" style="max-width:780px">
+    <div class="field">
+      <label>Nome do evento</label>
+      <input name="nome" required placeholder="Ex.: Copa Universitária 2026" />
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Ano</label>
+        <input name="ano" type="number" min="2024" max="2099" value="2026" required />
+      </div>
+      <div class="field">
+        <label>Tipo</label>
+        <select name="tipo" id="tipo" required>
+          <option value="PAGO">Pago — equipes pagam inscrição</option>
+          <option value="GRATUITO">Gratuito — sem cobrança das equipes</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row" id="row-valor">
+      <div class="field">
+        <label>Valor padrão da inscrição (R$)</label>
+        <input name="valor" type="number" min="0" step="0.01" value="200" />
+      </div>
+      <div class="field">
+        <label>Datas</label>
+        <div style="display:flex;gap:8px">
+          <input name="ini" type="date" value="2026-08-01" style="flex:1" />
+          <input name="fim" type="date" value="2026-09-30" style="flex:1" />
+        </div>
+      </div>
+    </div>
+
+    <hr style="margin:24px 0;border:none;border-top:1px solid var(--border)"/>
+
+    <h3 style="margin:0 0 12px">Modalidades</h3>
+    <p class="meta" style="margin-bottom:12px;color:var(--muted);font-size:0.85rem">
+      Marque quais esportes farão parte do evento e configure cada um.
+    </p>
+
+    <div id="mods"></div>
+
+    <div style="margin-top:24px;display:flex;gap:10px;justify-content:flex-end">
+      <a href="dashboard.html" class="btn btn-ghost">Cancelar</a>
+      <button type="submit" class="btn btn-accent">Enviar para aprovação</button>
+    </div>
+  </form>
+
+</div>
+
+<script src="../js/seed.js"></script>
+<script src="../js/storage.js"></script>
+<script>
+  renderAuthNav('nav-auth', '../');
+  const u = requireTipo('ORGANIZADOR');
+  if (!u) throw new Error('not organizador');
+
+  const orgs = organizadoresDoUsuario(u.id);
+  if (orgs.length === 0) {
+    document.getElementById('alerta').innerHTML = `
+      <div class="notice danger">
+        Sua conta não está associada a nenhum organizador. Cadastre-se novamente como organizador.
+      </div>`;
+    document.getElementById('form-camp').style.display = 'none';
+    throw new Error('sem organizador');
+  }
+  const org = orgs[0];
+  const plano = planoDe(org.id);
+
+  // listar modalidades como checkboxes
+  const modalidades = DB.all('modalidades');
+  document.getElementById('mods').innerHTML = modalidades.map(m => `
+    <div class="card" style="margin-bottom:12px">
+      <label style="display:flex;gap:8px;align-items:center;font-weight:600">
+        <input type="checkbox" class="mod-check" data-id="${m.id}" />
+        ${m.nome}
+      </label>
+      <div class="row-3" style="margin-top:10px">
+        <div class="field" style="margin:0">
+          <label>Formato</label>
+          <select class="mod-formato" data-id="${m.id}">
+            <option value="GRUPOS_MATA_MATA">Grupos + mata-mata</option>
+            <option value="MATA_MATA">Apenas mata-mata</option>
+            <option value="PONTOS_CORRIDOS">Pontos corridos</option>
+          </select>
+        </div>
+        <div class="field" style="margin:0">
+          <label>Vagas</label>
+          <input class="mod-vagas" data-id="${m.id}" type="number" min="2" value="8" />
+        </div>
+        <div class="field" style="margin:0">
+          <label>Nº de grupos</label>
+          <input class="mod-grupos" data-id="${m.id}" type="number" min="0" value="2" />
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('form-camp').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    const tipo = fd.get('tipo');
+
+    // pelo menos 1 modalidade
+    const marcadas = document.querySelectorAll('.mod-check:checked');
+    if (marcadas.length === 0) {
+      document.getElementById('alerta').innerHTML =
+        '<div class="notice danger">Selecione pelo menos uma modalidade.</div>';
+      return;
+    }
+
+    if (tipo === 'GRATUITO' && (!plano || plano.tipo !== 'FREE_TIER_COM_TAXA')) {
+      if (!confirm('Atenção: campeonatos gratuitos exigem o plano Free Tier ativo. Continuar mesmo assim?')) return;
+    }
+
+    const camp = DB.insert('campeonatos', {
+      organizador_id: org.id,
+      nome: fd.get('nome'),
+      ano: parseInt(fd.get('ano')),
+      tipo,
+      valor_inscricao_padrao: tipo === 'PAGO' ? parseFloat(fd.get('valor')) : 0,
+      data_inicio: fd.get('ini') || null,
+      data_fim: fd.get('fim') || null,
+      status: 'PENDENTE_APROVACAO',
+      aprovado_por_id: null,
+      aprovado_em: null,
+      motivo_reprovacao: null
+    });
+
+    marcadas.forEach(chk => {
+      const id = parseInt(chk.dataset.id);
+      const formato = document.querySelector(`.mod-formato[data-id="${id}"]`).value;
+      const vagas   = parseInt(document.querySelector(`.mod-vagas[data-id="${id}"]`).value);
+      const grupos  = parseInt(document.querySelector(`.mod-grupos[data-id="${id}"]`).value);
+      DB.insert('campeonatoModalidades', {
+        campeonato_id: camp.id,
+        modalidade_id: id,
+        formato, vagas, numero_grupos: grupos, regulamento: ''
+      });
+    });
+
+    alert('Evento enviado para aprovação do administrador!');
+    location.href = 'dashboard.html';
+  });
+</script>
+
+</body>
+</html>

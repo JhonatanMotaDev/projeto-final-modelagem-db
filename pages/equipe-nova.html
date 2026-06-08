@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Equipe — UniCopa</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a href="../index.html" style="text-decoration:none;color:#fff">
+    <div class="brand"><span class="brand-logo">U</span> UniCopa</div>
+  </a>
+  <div class="nav-links" id="nav-auth"></div>
+</nav>
+
+<div class="container">
+
+  <h1 class="page-title" id="pageTitle">Criar nova equipe</h1>
+  <p class="page-subtitle" id="pageSubtitle">Cadastre o time vinculado à sua atlética e adicione os jogadores.</p>
+
+  <div id="alerta"></div>
+
+  <form id="form-equipe" class="card" style="max-width:780px">
+    <div class="row">
+      <div class="field">
+        <label>Nome da equipe</label>
+        <input name="nome" required placeholder="Ex.: Engenharia FC" />
+      </div>
+      <div class="field">
+        <label>Atlética</label>
+        <select name="atletica" required id="selAtletica"></select>
+      </div>
+    </div>
+
+    <!-- Bloco "Inscrever em evento" só aparece no modo de criação -->
+    <div id="blocoEvento" class="field">
+      <label>Inscrever em qual evento e modalidade? <span style="color:var(--muted);font-weight:400">(opcional)</span></label>
+      <select name="cm_id" id="selCM">
+        <option value="">— Criar sem inscrever em nenhum evento agora —</option>
+      </select>
+      <p class="meta" style="color:var(--muted);font-size:0.8rem;margin-top:6px">
+        A inscrição entra como <b>PENDENTE</b> até ser aprovada pelo organizador do evento.
+      </p>
+    </div>
+
+    <h3 style="margin:18px 0 8px">Jogadores</h3>
+    <p class="meta" style="margin-bottom:12px;color:var(--muted);font-size:0.85rem">
+      Adicione pelo menos 1 jogador. Os jogadores existentes podem ser removidos com o botão ×.
+    </p>
+
+    <div id="jogadores"></div>
+    <button type="button" class="btn btn-sm btn-ghost" id="addJogador">+ Adicionar jogador</button>
+
+    <div style="margin-top:24px;display:flex;gap:10px;justify-content:flex-end">
+      <a href="../index.html" class="btn btn-ghost">Cancelar</a>
+      <button type="submit" class="btn btn-primary" id="btnSubmit">Criar equipe</button>
+    </div>
+  </form>
+
+  <div class="section" style="margin-top:32px">
+    <h2>Minhas equipes</h2>
+    <div id="minhasEquipes" class="cards"></div>
+  </div>
+
+</div>
+
+<script src="../js/seed.js"></script>
+<script src="../js/storage.js"></script>
+<script>
+  renderAuthNav('nav-auth', '../');
+  const u = requireTipo('LIDER');
+  if (!u) throw new Error('not lider');
+
+  // detecta modo edição via ?id=X
+  const params = new URLSearchParams(location.search);
+  const editId = params.get('id') ? parseInt(params.get('id')) : null;
+  const equipeEdit = editId ? DB.find('equipes', editId) : null;
+  const isEdit = !!equipeEdit;
+
+  if (editId && (!equipeEdit || equipeEdit.lider_id !== u.id)) {
+    document.getElementById('alerta').innerHTML =
+      '<div class="notice danger">Equipe não encontrada ou você não é líder dela.</div>';
+    document.getElementById('form-equipe').style.display = 'none';
+    throw new Error('equipe inválida');
+  }
+
+  if (isEdit) {
+    document.getElementById('pageTitle').textContent = 'Editar equipe';
+    document.getElementById('pageSubtitle').textContent =
+      `Atualize os dados de "${equipeEdit.nome}". Para inscrever em outro evento, vá à página do evento.`;
+    document.getElementById('btnSubmit').textContent = 'Salvar alterações';
+    // não permite escolher evento no modo edição
+    document.getElementById('blocoEvento').style.display = 'none';
+  }
+
+  // popula atléticas
+  const atls = DB.all('atleticas');
+  const selAtl = document.getElementById('selAtletica');
+  selAtl.innerHTML = atls.map(a => {
+    const uni = DB.find('universidades', a.universidade_id);
+    return `<option value="${a.id}">${a.nome} — ${uni.nome}</option>`;
+  }).join('');
+
+  // popula select de evento+modalidade (somente eventos abertos para inscrição)
+  // agrupa por evento usando <optgroup> para evitar lista enorme e plana
+  if (!isEdit) {
+    const camps = DB.where('campeonatos', c => c.status === 'INSCRICOES');
+    const selCM = document.getElementById('selCM');
+    const grupos = camps.map(c => {
+      const mods = modalidadesDoCampeonato(c.id);
+      const tipoLbl = c.tipo === 'PAGO' ? fmtMoeda(c.valor_inscricao_padrao) : 'gratuito';
+      if (mods.length === 0) return '';
+      return `<optgroup label="${c.nome} (${tipoLbl})">
+        ${mods.map(m => `<option value="${m.id}">${m.modalidade.nome}</option>`).join('')}
+      </optgroup>`;
+    }).join('');
+    selCM.insertAdjacentHTML('beforeend', grupos);
+  }
+
+  // jogadores dinâmicos
+  const jogadoresDiv = document.getElementById('jogadores');
+  function addLinhaJogador(nome = '', matricula = '', posicao = '', jogadorId = null) {
+    const wrapper = document.createElement('div');
+    wrapper.style.display = 'grid';
+    wrapper.style.gridTemplateColumns = '2fr 1fr 1fr 32px';
+    wrapper.style.gap = '8px';
+    wrapper.style.marginBottom = '8px';
+    wrapper.style.alignItems = 'end';
+    wrapper.dataset.jogadorId = jogadorId || '';
+    wrapper.innerHTML = `
+      <div class="field" style="margin:0"><input class="jname" placeholder="Nome do jogador" value="${nome}" /></div>
+      <div class="field" style="margin:0"><input class="jmat"  placeholder="Matrícula"        value="${matricula}" /></div>
+      <div class="field" style="margin:0"><input class="jpos"  placeholder="Posição"          value="${posicao}" /></div>
+      <button type="button" class="btn btn-sm btn-danger remove-jog" title="Remover">×</button>
+    `;
+    wrapper.querySelector('.remove-jog').onclick = () => wrapper.remove();
+    jogadoresDiv.appendChild(wrapper);
+  }
+
+  if (isEdit) {
+    // pré-preenche
+    document.querySelector('input[name="nome"]').value = equipeEdit.nome;
+    selAtl.value = equipeEdit.atletica_id;
+    const jogs = DB.where('jogadores', j => j.equipe_id === equipeEdit.id);
+    if (jogs.length === 0) addLinhaJogador();
+    else jogs.forEach(j => addLinhaJogador(j.nome, j.matricula, j.posicao, j.id));
+  } else {
+    addLinhaJogador(); addLinhaJogador(); addLinhaJogador();
+  }
+  document.getElementById('addJogador').onclick = () => addLinhaJogador();
+
+  // submit
+  document.getElementById('form-equipe').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    const nome = fd.get('nome').trim();
+    const atletica_id = parseInt(fd.get('atletica'));
+
+    let eqId;
+    if (isEdit) {
+      DB.update('equipes', equipeEdit.id, { nome, atletica_id });
+      eqId = equipeEdit.id;
+
+      // diff de jogadores: remove os ausentes, atualiza os existentes, cria os novos
+      const idsAtuais = new Set();
+      document.querySelectorAll('#jogadores > div').forEach(linha => {
+        const jid = parseInt(linha.dataset.jogadorId) || null;
+        const nomeJ = linha.querySelector('.jname').value.trim();
+        if (!nomeJ) return;
+        const matricula = linha.querySelector('.jmat').value.trim();
+        const posicao = linha.querySelector('.jpos').value.trim();
+        if (jid) {
+          DB.update('jogadores', jid, { nome: nomeJ, matricula, posicao });
+          idsAtuais.add(jid);
+        } else {
+          const novo = DB.insert('jogadores', {
+            equipe_id: eqId, nome: nomeJ, matricula, documento: '', posicao
+          });
+          idsAtuais.add(novo.id);
+        }
+      });
+      // remove jogadores que estavam mas saíram
+      DB.where('jogadores', j => j.equipe_id === eqId).forEach(j => {
+        if (!idsAtuais.has(j.id)) {
+          const s = DB.get();
+          s.jogadores = s.jogadores.filter(x => x.id !== j.id);
+          DB.save(s);
+        }
+      });
+
+      alert('Equipe atualizada.');
+      location.reload();
+      return;
+    }
+
+    // modo criação
+    const eq = DB.insert('equipes', { nome, lider_id: u.id, atletica_id });
+    eqId = eq.id;
+
+    document.querySelectorAll('#jogadores > div').forEach(linha => {
+      const nomeJ = linha.querySelector('.jname').value.trim();
+      if (!nomeJ) return;
+      DB.insert('jogadores', {
+        equipe_id: eqId,
+        nome: nomeJ,
+        matricula: linha.querySelector('.jmat').value.trim(),
+        documento: '',
+        posicao: linha.querySelector('.jpos').value.trim()
+      });
+    });
+
+    // se escolheu evento, cria inscrição
+    const cmId = fd.get('cm_id') ? parseInt(fd.get('cm_id')) : null;
+    if (cmId) {
+      DB.insert('inscricoes', {
+        equipe_id: eqId,
+        campeonato_modalidade_id: cmId,
+        grupo_id: null,
+        status: 'PENDENTE',
+        data_inscricao: new Date().toISOString().slice(0, 10)
+      });
+      alert('Equipe criada e inscrição enviada — aguarde aprovação do organizador.');
+    } else {
+      alert('Equipe criada. Você pode inscrevê-la em um evento depois.');
+    }
+    location.reload();
+  });
+
+  // ---------- Listagem "Minhas equipes" ----------
+  function eventosDaEquipe(equipeId) {
+    return DB.where('inscricoes', i => i.equipe_id === equipeId).map(i => {
+      const cm = DB.find('campeonatoModalidades', i.campeonato_modalidade_id);
+      if (!cm) return null;
+      const camp = DB.find('campeonatos', cm.campeonato_id);
+      const mod = DB.find('modalidades', cm.modalidade_id);
+      return { inscricao: i, camp, modalidade: mod };
+    }).filter(Boolean);
+  }
+
+  function renderMinhas() {
+    const eqs = DB.where('equipes', e => e.lider_id === u.id);
+    const root = document.getElementById('minhasEquipes');
+    if (eqs.length === 0) {
+      root.innerHTML = '<div class="empty">Você ainda não criou equipes.</div>';
+      return;
+    }
+    root.innerHTML = eqs.map(e => {
+      const atl = DB.find('atleticas', e.atletica_id);
+      const js = DB.where('jogadores', j => j.equipe_id === e.id);
+      const eventos = eventosDaEquipe(e.id);
+      const editAtual = isEdit && e.id === equipeEdit.id;
+      const eventosHTML = eventos.length === 0
+        ? `<p class="meta" style="color:var(--muted);font-size:0.8rem;margin:8px 0 0">
+             <i>Sem inscrição em evento ainda.</i>
+           </p>`
+        : `<div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">
+             ${eventos.map(ev => `
+               <div style="font-size:0.8rem;display:flex;justify-content:space-between;gap:8px">
+                 <span><b>${ev.camp.nome}</b> — ${ev.modalidade.nome}</span>
+                 ${badgeStatus(ev.inscricao.status)}
+               </div>
+             `).join('')}
+           </div>`;
+      return `
+        <div class="card" ${editAtual ? 'style="border:2px solid var(--accent)"' : ''}>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+            <h3 style="margin:0">${e.nome}</h3>
+            ${editAtual
+              ? '<span class="badge badge-warn">editando</span>'
+              : `<a href="?id=${e.id}" class="btn btn-sm btn-ghost">Editar</a>`}
+          </div>
+          <p class="meta" style="margin:6px 0 0">${atl.nome} • ${js.length} jogador(es)</p>
+          ${eventosHTML}
+        </div>`;
+    }).join('');
+  }
+  renderMinhas();
+</script>
+
+</body>
+</html>

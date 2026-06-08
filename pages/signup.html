@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Criar conta — UniCopa</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a href="../index.html" style="text-decoration:none;color:#fff">
+    <div class="brand"><span class="brand-logo">U</span> UniCopa</div>
+  </a>
+  <div class="nav-links" id="nav-auth"></div>
+</nav>
+
+<div class="container" style="max-width:600px;margin-top:32px">
+
+  <div class="card" style="padding:32px">
+    <h1 class="page-title" style="margin-bottom:6px">Criar conta</h1>
+    <p class="page-subtitle">Comece a organizar suas competições universitárias hoje.</p>
+
+    <div id="alerta"></div>
+
+    <form id="form-signup">
+      <div class="field">
+        <label>Nome completo</label>
+        <input name="nome" required />
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>E-mail</label>
+          <input type="email" name="email" required />
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <input type="password" name="senha" required minlength="3" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Eu sou…</label>
+        <select name="tipo" id="tipo" required>
+          <option value="">Selecione</option>
+          <option value="ORGANIZADOR">Organizador (vou criar eventos)</option>
+          <option value="LIDER">Líder de equipe (vou inscrever meu time)</option>
+          <option value="ESPECTADOR">Espectador (só quero acompanhar)</option>
+        </select>
+      </div>
+
+      <!-- campos extras para organizador -->
+      <div id="campos-org" style="display:none">
+        <hr style="margin:18px 0;border:none;border-top:1px solid var(--border)"/>
+        <h3 style="margin:0 0 12px">Dados do organizador</h3>
+        <div class="field">
+          <label>Razão social / Nome do organizador</label>
+          <input name="razao_social" placeholder="Ex.: Liga Universitária Alfa" />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>CNPJ (opcional)</label>
+            <input name="cnpj" placeholder="00.000.000/0000-00" />
+          </div>
+          <div class="field">
+            <label>Atlética associada (opcional)</label>
+            <select name="atletica_id">
+              <option value="">— nenhuma —</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Plano contratado</label>
+          <select name="plano_id"></select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;margin-top:16px" type="submit">Criar conta</button>
+    </form>
+
+    <p style="margin-top:18px;text-align:center;color:var(--muted);font-size:0.9rem">
+      Já tem conta? <a href="login.html">Entrar</a>
+    </p>
+  </div>
+
+</div>
+
+<script src="../js/seed.js"></script>
+<script src="../js/storage.js"></script>
+<script>
+  // se já logado, sai daqui — não dá para criar conta logado
+  if (DB.usuarioAtual()) {
+    location.href = '../index.html';
+    throw new Error('already logged in');
+  }
+  renderAuthNav('nav-auth', '../');
+
+  // popular atléticas e planos
+  const selAtl = document.querySelector('select[name="atletica_id"]');
+  DB.all('atleticas').forEach(a => {
+    const uni = DB.find('universidades', a.universidade_id);
+    selAtl.innerHTML += `<option value="${a.id}">${a.nome} — ${uni.nome}</option>`;
+  });
+  const selPlano = document.querySelector('select[name="plano_id"]');
+  DB.all('planos').forEach(p => {
+    const preco = p.tipo === 'FREE_TIER_COM_TAXA'
+      ? fmtMoeda(p.valor_mensal) + '/mês'
+      : p.percentual_inscricao + '% por inscrição';
+    selPlano.innerHTML += `<option value="${p.id}">${p.nome} (${preco})</option>`;
+  });
+
+  // mostra/esconde bloco do organizador
+  document.getElementById('tipo').addEventListener('change', (e) => {
+    document.getElementById('campos-org').style.display =
+      e.target.value === 'ORGANIZADOR' ? 'block' : 'none';
+  });
+
+  document.getElementById('form-signup').onsubmit = (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const dados = {
+      nome: fd.get('nome'),
+      email: fd.get('email'),
+      senha: fd.get('senha'),
+      tipo: fd.get('tipo'),
+      razao_social: fd.get('razao_social'),
+      cnpj: fd.get('cnpj'),
+      atletica_id: fd.get('atletica_id') ? parseInt(fd.get('atletica_id')) : null,
+      plano_id: fd.get('plano_id') ? parseInt(fd.get('plano_id')) : null
+    };
+    if (dados.tipo === 'ORGANIZADOR' && !dados.razao_social) {
+      document.getElementById('alerta').innerHTML =
+        '<div class="notice danger">Informe a razão social do organizador.</div>';
+      return;
+    }
+    const r = DB.cadastrarUsuario(dados);
+    if (r.erro) {
+      document.getElementById('alerta').innerHTML =
+        `<div class="notice danger">${r.erro}</div>`;
+      return;
+    }
+    DB.loginPorId(r.usuario.id);
+    alert('Conta criada com sucesso!');
+    location.href = dados.tipo === 'ORGANIZADOR' ? 'dashboard.html' : '../index.html';
+  };
+</script>
+
+</body>
+</html>

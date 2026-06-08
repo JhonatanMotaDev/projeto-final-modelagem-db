@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Assinar plano — UniCopa</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .assinar-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+    @media (max-width: 880px) {
+      .assinar-grid { grid-template-columns: 1fr; }
+    }
+    .resumo-plano {
+      position: sticky;
+      top: 88px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 2px solid var(--accent);
+      padding: 28px 24px;
+      box-shadow: 0 8px 24px rgba(15,76,129,0.10);
+    }
+    .resumo-plano .tag {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--primary-dark);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .resumo-plano h2 { margin: 0 0 4px; font-size: 1.4rem; }
+    .resumo-plano .price {
+      font-size: 2.2rem; font-weight: 700; color: var(--primary); margin: 10px 0 4px;
+    }
+    .resumo-plano .price span { font-size: 0.95rem; font-weight: 400; color: var(--muted); }
+    .resumo-plano ul { padding-left: 18px; margin: 16px 0; color: var(--muted); }
+    .resumo-plano ul li { margin-bottom: 8px; }
+    .total-box {
+      background: #f0f7ff;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 16px;
+      display: flex; justify-content: space-between; align-items: baseline;
+    }
+    .total-box .label { color: var(--muted); font-size: 0.85rem; }
+    .total-box .value { font-size: 1.4rem; font-weight: 700; color: var(--primary-dark); }
+    .step {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 24px;
+    }
+    .step-num {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .step-title { font-size: 1.1rem; font-weight: 700; margin: 0; }
+    .step-desc { font-size: 0.85rem; color: var(--muted); margin: 2px 0 0; }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="../index.html" style="text-decoration:none;color:#fff">
+    <div class="brand"><span class="brand-logo">U</span> UniCopa</div>
+  </a>
+  <div class="nav-links" id="nav-auth"></div>
+</nav>
+
+<div class="container">
+
+  <a href="../index.html" style="color:var(--muted);font-size:0.85rem;text-decoration:none">← Voltar aos planos</a>
+  <h1 class="page-title" id="pageTitle" style="margin-top:12px">Assinar plano</h1>
+  <p class="page-subtitle" id="pageSub">Crie sua conta de organizador e comece a publicar eventos.</p>
+
+  <div id="alerta"></div>
+
+  <div class="assinar-grid">
+
+    <!-- COLUNA ESQUERDA: formulário em 2 etapas -->
+    <div>
+      <form id="form-assinar" class="card" style="padding:28px">
+
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <p class="step-title">Seus dados</p>
+            <p class="step-desc">Usados para acessar a plataforma.</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Nome completo</label>
+          <input name="nome" required placeholder="Seu nome" />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>E-mail</label>
+            <input type="email" name="email" required placeholder="voce@universidade.edu" />
+          </div>
+          <div class="field">
+            <label>Senha</label>
+            <input type="password" name="senha" required minlength="3" />
+          </div>
+        </div>
+
+        <hr style="margin:24px 0;border:none;border-top:1px solid var(--border)"/>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <p class="step-title">Dados do organizador</p>
+            <p class="step-desc">Atlética, liga ou federação que vai promover os eventos.</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Razão social do organizador</label>
+          <input name="razao_social" required placeholder="Ex.: Liga Universitária Alfa" />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>CNPJ (opcional)</label>
+            <input name="cnpj" placeholder="00.000.000/0000-00" />
+          </div>
+          <div class="field">
+            <label>Atlética associada (opcional)</label>
+            <select name="atletica_id" id="selAtletica">
+              <option value="">— nenhuma —</option>
+            </select>
+          </div>
+        </div>
+
+        <hr style="margin:24px 0;border:none;border-top:1px solid var(--border)"/>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <p class="step-title">Confirmar assinatura</p>
+            <p class="step-desc">Revise o plano selecionado no quadro ao lado.</p>
+          </div>
+        </div>
+
+        <label style="display:flex;gap:8px;align-items:start;color:var(--muted);font-size:0.85rem;margin-bottom:18px">
+          <input type="checkbox" id="termos" required style="margin-top:4px"/>
+          <span>Li e concordo com os termos de uso e com o modelo de cobrança do plano selecionado.</span>
+        </label>
+
+        <button class="btn btn-accent" style="width:100%;padding:14px;font-size:1rem" type="submit">
+          Criar conta e assinar plano
+        </button>
+        <p style="text-align:center;margin-top:14px;color:var(--muted);font-size:0.85rem">
+          Já tem conta? <a href="login.html">Entrar</a>
+        </p>
+      </form>
+    </div>
+
+    <!-- COLUNA DIREITA: resumo do plano -->
+    <aside>
+      <div class="resumo-plano" id="resumoPlano"></div>
+    </aside>
+
+  </div>
+
+</div>
+
+<script src="../js/seed.js"></script>
+<script src="../js/storage.js"></script>
+<script>
+  // se já logado, sai
+  if (DB.usuarioAtual()) {
+    location.href = '../index.html';
+    throw new Error('already logged in');
+  }
+  renderAuthNav('nav-auth', '../');
+
+  // pega o plano da query string
+  const params = new URLSearchParams(location.search);
+  const planoId = parseInt(params.get('plano'));
+  const plano = DB.find('planos', planoId);
+
+  if (!plano) {
+    document.querySelector('.assinar-grid').innerHTML = `
+      <div class="empty" style="grid-column:1/-1">
+        Plano inválido. <a href="../index.html">Voltar e escolher um plano</a>.
+      </div>`;
+    throw new Error('plano not found');
+  }
+
+  // título dinâmico — deixa claro qual plano está sendo contratado
+  document.title = `Assinar ${plano.nome} — UniCopa`;
+  document.getElementById('pageTitle').innerHTML =
+    `Assinar plano <span style="color:var(--accent-dark)">${plano.nome}</span>`;
+  document.getElementById('pageSub').textContent = plano.tipo === 'FREE_TIER_COM_TAXA'
+    ? `Você está a um passo de publicar eventos gratuitos com mensalidade fixa de ${fmtMoeda(plano.valor_mensal)}.`
+    : `Você está a um passo de publicar eventos pagos com taxa de ${plano.percentual_inscricao}% por inscrição.`;
+
+  // resumo do plano
+  const isFreeTier = plano.tipo === 'FREE_TIER_COM_TAXA';
+  const preco = isFreeTier
+    ? `<div class="price">${fmtMoeda(plano.valor_mensal)}<span> /mês</span></div>`
+    : `<div class="price">${plano.percentual_inscricao}%<span> por inscrição paga</span></div>`;
+  const features = isFreeTier
+    ? `<ul>
+         <li>Para eventos <b>gratuitos</b> (sem cobrança das equipes)</li>
+         <li>Acesso a todos os recursos de gestão</li>
+         <li>Mensalidade fixa — sem surpresas</li>
+         <li>Eventos ilimitados durante a vigência</li>
+         <li>Suporte por e-mail</li>
+       </ul>`
+    : `<ul>
+         <li>Para eventos <b>pagos</b> (equipes pagam inscrição)</li>
+         <li><b>Sem mensalidade</b> — você só paga se faturar</li>
+         <li>Cobramos uma taxa sobre cada inscrição confirmada</li>
+         <li>Eventos ilimitados</li>
+         <li>Receita líquida calculada automaticamente</li>
+       </ul>`;
+  const totalAgora = isFreeTier
+    ? `<div class="total-box">
+         <span class="label">Cobrança hoje</span>
+         <span class="value">${fmtMoeda(plano.valor_mensal)}</span>
+       </div>
+       <p style="font-size:0.8rem;color:var(--muted);margin-top:8px">
+         Renovação mensal automática. Cancele quando quiser.
+       </p>`
+    : `<div class="total-box">
+         <span class="label">Cobrança hoje</span>
+         <span class="value">R$ 0,00</span>
+       </div>
+       <p style="font-size:0.8rem;color:var(--muted);margin-top:8px">
+         Sem cobrança agora. A taxa de ${plano.percentual_inscricao}% incide só sobre inscrições pagas em seus eventos.
+       </p>`;
+
+  document.getElementById('resumoPlano').innerHTML = `
+    <span class="tag">Plano selecionado</span>
+    <h2>${plano.nome}</h2>
+    ${preco}
+    ${features}
+    ${totalAgora}
+  `;
+
+  // popula atléticas
+  const sel = document.getElementById('selAtletica');
+  DB.all('atleticas').forEach(a => {
+    const uni = DB.find('universidades', a.universidade_id);
+    sel.innerHTML += `<option value="${a.id}">${a.nome} — ${uni.nome}</option>`;
+  });
+
+  // submit
+  document.getElementById('form-assinar').onsubmit = (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const r = DB.cadastrarUsuario({
+      nome: fd.get('nome'),
+      email: fd.get('email'),
+      senha: fd.get('senha'),
+      tipo: 'ORGANIZADOR',
+      razao_social: fd.get('razao_social'),
+      cnpj: fd.get('cnpj'),
+      atletica_id: fd.get('atletica_id') ? parseInt(fd.get('atletica_id')) : null,
+      plano_id: plano.id
+    });
+    if (r.erro) {
+      document.getElementById('alerta').innerHTML =
+        `<div class="notice danger">${r.erro}</div>`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    DB.loginPorId(r.usuario.id);
+    alert(`Conta criada e plano "${plano.nome}" assinado com sucesso!`);
+    location.href = 'dashboard.html';
+  };
+</script>
+
+</body>
+</html>

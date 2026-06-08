@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Entrar — UniCopa</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a href="../index.html" style="text-decoration:none;color:#fff">
+    <div class="brand"><span class="brand-logo">U</span> UniCopa</div>
+  </a>
+  <div class="nav-links" id="nav-auth"></div>
+</nav>
+
+<div class="container" style="max-width:520px;margin-top:48px">
+
+  <div class="card" style="padding:32px">
+    <h1 class="page-title" style="margin-bottom:6px">Entrar</h1>
+    <p class="page-subtitle">Use sua conta UniCopa para gerenciar suas competições.</p>
+
+    <div id="alerta"></div>
+
+    <form id="form-login">
+      <div class="field">
+        <label>E-mail</label>
+        <input type="email" name="email" required autofocus />
+      </div>
+      <div class="field">
+        <label>Senha</label>
+        <input type="password" name="senha" required />
+      </div>
+      <button class="btn btn-primary" style="width:100%" type="submit">Entrar</button>
+    </form>
+
+    <p style="margin-top:18px;text-align:center;color:var(--muted);font-size:0.9rem">
+      Não tem conta? <a href="signup.html">Criar conta</a>
+    </p>
+  </div>
+
+</div>
+
+<script src="../js/seed.js"></script>
+<script src="../js/storage.js"></script>
+<script>
+  renderAuthNav('nav-auth', '../');
+
+  // se já logado, redireciona
+  const cur = DB.usuarioAtual();
+  if (cur) {
+    location.href = cur.tipo === 'ADMIN' ? 'admin.html'
+                  : cur.tipo === 'ORGANIZADOR' ? 'dashboard.html'
+                  : '../index.html';
+  }
+
+  document.getElementById('form-login').onsubmit = (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const u = DB.loginPorEmail(fd.get('email'), fd.get('senha'));
+    if (!u) {
+      document.getElementById('alerta').innerHTML =
+        '<div class="notice danger">E-mail ou senha incorretos.</div>';
+      return;
+    }
+    location.href = u.tipo === 'ADMIN' ? 'admin.html'
+                  : u.tipo === 'ORGANIZADOR' ? 'dashboard.html'
+                  : '../index.html';
+  };
+
+</script>
+
+</body>
+</html>

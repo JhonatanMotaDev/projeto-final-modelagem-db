@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard — UniCopa</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a href="../index.html" style="text-decoration:none;color:#fff">
+    <div class="brand"><span class="brand-logo">U</span> UniCopa</div>
+  </a>
+  <div class="nav-links" id="nav-auth"></div>
+</nav>
+
+<div class="container">
+
+  <h1 class="page-title">Dashboard do organizador</h1>
+  <p class="page-subtitle" id="orgInfo"></p>
+
+  <div id="alertaPerfil"></div>
+
+  <div class="section">
+    <div class="cards" id="metricas"></div>
+  </div>
+
+  <div class="section">
+    <div class="toolbar">
+      <h2 style="margin:0">Meus eventos</h2>
+      <a href="campeonato-novo.html" class="btn btn-accent">+ Solicitar novo evento</a>
+    </div>
+    <div id="campeonatos" class="cards"></div>
+  </div>
+
+  <div class="section">
+    <h2>Plano contratado</h2>
+    <div id="plano"></div>
+  </div>
+
+  <div class="section">
+    <h2>Faturas</h2>
+    <div id="faturas"></div>
+  </div>
+
+</div>
+
+<script src="../js/seed.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/chaveamento.js"></script>
+<script src="../js/billing.js"></script>
+<script>
+  renderAuthNav('nav-auth', '../');
+  const u = requireTipo('ORGANIZADOR');
+  if (!u) throw new Error('not organizador');
+
+  const orgs = organizadoresDoUsuario(u.id);
+
+  if (orgs.length === 0) {
+    document.getElementById('alertaPerfil').innerHTML = `
+      <div class="notice">
+        Sua conta de organizador ainda não tem dados cadastrais.
+        Crie uma conta novamente pela tela de cadastro escolhendo "Organizador".
+      </div>`;
+  } else {
+    const org = orgs[0];
+    document.getElementById('orgInfo').textContent =
+      `${org.razao_social}${org.cnpj ? ' — CNPJ ' + org.cnpj : ''}`;
+
+    const fin = resumoFinanceiro(org.id);
+    const camps = campeonatosDoOrganizador(org.id);
+    const pendentes = camps.filter(c => c.status === 'PENDENTE_APROVACAO');
+    const fats = DB.where('faturas', f => f.organizador_id === org.id);
+    const fatAtual = fats.find(f => f.status === 'ABERTA');
+
+    document.getElementById('metricas').innerHTML = `
+      <div class="card dashboard-metric">
+        <p class="meta">Eventos ativos</p>
+        <div class="stat">${camps.filter(c => c.status === 'INSCRICOES' || c.status === 'EM_ANDAMENTO').length}</div>
+      </div>
+      <div class="card dashboard-metric">
+        <p class="meta">Aguardando aprovação</p>
+        <div class="stat" style="color:var(--accent-dark)">${pendentes.length}</div>
+      </div>
+      <div class="card dashboard-metric">
+        <p class="meta">Receita bruta</p>
+        <div class="stat">${fmtMoeda(fin.receitaBruta)}</div>
+      </div>
+      <div class="card dashboard-metric">
+        <p class="meta">Taxa da plataforma</p>
+        <div class="stat" style="color:var(--accent-dark)">${fmtMoeda(fin.totalTaxas)}</div>
+      </div>
+      <div class="card dashboard-metric">
+        <p class="meta">Fatura aberta</p>
+        <div class="stat">${fmtMoeda(fatAtual ? fatAtual.valor_total : 0)}</div>
+      </div>
+    `;
+
+    document.getElementById('campeonatos').innerHTML = camps.length === 0
+      ? `<div class="empty">Nenhum evento ainda. Clique em "Solicitar novo evento" para começar.</div>`
+      : camps.map(c => {
+        const mods = modalidadesDoCampeonato(c.id);
+        const detalhe = c.status === 'PENDENTE_APROVACAO'
+          ? `<div class="notice" style="margin-top:8px;font-size:0.8rem">⏳ Aguardando aprovação do admin.</div>`
+          : c.status === 'REPROVADO'
+            ? `<div class="notice danger" style="margin-top:8px;font-size:0.8rem"><b>Reprovado:</b> ${c.motivo_reprovacao || '—'}</div>`
+            : '';
+        const acao = c.status === 'PENDENTE_APROVACAO' || c.status === 'REPROVADO'
+          ? `<span class="meta" style="color:var(--muted);font-size:0.85rem">Indisponível até aprovação</span>`
+          : `<a href="campeonato.html?id=${c.id}" class="btn btn-sm btn-primary">Gerenciar</a>`;
+        return `
+          <div class="card">
+            <h3>${c.nome}</h3>
+            <p class="meta">
+              ${c.ano} — ${mods.length} modalidade(s)<br/>
+              ${badgeStatus(c.tipo)} ${badgeStatus(c.status)}
+            </p>
+            ${detalhe}
+            <div style="margin-top:10px">${acao}</div>
+          </div>`;
+      }).join('');
+
+    // plano
+    const plano = planoDe(org.id);
+    document.getElementById('plano').innerHTML = !plano
+      ? '<div class="empty">Sem plano ativo.</div>'
+      : `<div class="card">
+          <h3>${plano.nome}</h3>
+          <p class="meta">
+            ${plano.tipo === 'FREE_TIER_COM_TAXA'
+              ? `Mensalidade fixa: <b>${fmtMoeda(plano.valor_mensal)}/mês</b>`
+              : `Taxa de <b>${plano.percentual_inscricao}%</b> sobre cada inscrição paga`}
+          </p>
+        </div>`;
+
+    // faturas
+    document.getElementById('faturas').innerHTML = fats.length === 0
+      ? `<div class="empty">Sem faturas ainda.</div>`
+      : `<table>
+          <thead><tr><th>Período</th><th>Valor</th><th>Vence em</th><th>Status</th></tr></thead>
+          <tbody>${fats.map(f => `
+            <tr>
+              <td>${f.periodo}</td>
+              <td>${fmtMoeda(f.valor_total)}</td>
+              <td>${f.vence_em || '—'}</td>
+              <td>${badgeStatus(f.status)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`;
+  }
+</script>
+
+</body>
+</html>
